@@ -1,43 +1,6 @@
 import { InvoiceCustomerData } from "./types/customer";
 import { Invoice } from "./types/invoice";
 
-export type InvoiceActivityTypes =
-  | 'invoice_created'
-  | 'invoice_issued'
-  | 'invoice_cancelled'
-  | 'payment_received'
-  | 'credit_note_issued'
-  | 'debit_note_issued'
-  | 'refund_processed'
-  | 'review_added'
-  | 'invoice_downloaded'
-  | 'invoice_shared'
-  | 'status_changed'
-
-export type PaymentMethods =
-  | 'cash'
-  | 'upi'
-  | 'card'
-  | 'bank transfer'
-  | 'cheque'
-  | 'demand draft'
-  | 'voucher'
-  | 'credit_note'
-  | 'other'
-
-export type PaymentStatus = 
-  | 'PENDING'
-  | 'COMPLETED'
-  | 'FAILED'
-  | 'REFUNDED'
-  | 'CANCELLED'
-
-export type RefundStatus =
-  | "pending"
-  | "processed"
-  | "failed"
-  | "cancelled";
-
 
 
 // ------ SQLite TABLE Types ------
@@ -60,6 +23,19 @@ export type RefundStatus =
 // InvoiceParams        // function parameters
 
 
+
+export type InvoiceActivityTypes =
+  | 'invoice_created'
+  | 'invoice_issued'
+  | 'invoice_cancelled'
+  | 'payment_received'
+  | 'credit_note_issued'
+  | 'debit_note_issued'
+  | 'refund_processed'
+  | 'review_added'
+  | 'invoice_downloaded'
+  | 'invoice_shared'
+  | 'status_changed'
 
 
 
@@ -107,53 +83,7 @@ export type InvoiceDispatch =
   is_synced: boolean;
 }
 
-export type InvoicePayment = 
-  InvoiceMetaEntity & {
-  id: string,
-  invoice_id: string,
-  paid_at: string;
-  amount: number;
-  method: PaymentMethods;
-  transaction_reference?: string | null
-  notes?: string | null
-  status: PaymentStatus
-}
 
-export type InvoiceRefund = 
-  InvoiceChildEntity & {
-}
-
-export type InvoiceCreditNote = 
-  InvoiceChildEntity & {
-  credit_note_no: string
-  reason?: string | null
-  subtotal: number
-  tax_amount: number
-  total: number
-  status:
-    | 'DRAFT'
-    | 'ISSUED'
-    | 'VOID'
-
-  created_at: string
-}
-
-export type InvoiceCreditNoteItem = 
-  InvoiceChildEntity & {
-  credit_note_id: number
-  invoice_item_id: number
-  qty: number
-  reason?: string | null
-  created_at: string
-}
-
-export type InvoiceDebitNote = 
-  InvoiceChildEntity & {
-}
-
-export type InvoiceDebitNoteItem = 
-  InvoiceChildEntity & {
-}
 
 export type InvoiceReview = 
   InvoiceChildEntity & {

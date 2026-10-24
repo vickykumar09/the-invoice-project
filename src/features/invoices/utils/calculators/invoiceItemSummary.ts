@@ -29,14 +29,23 @@ import { ValueType } from '@/types/shared';
  * @returns Tax-exclusive rate in paise.
  */
 
-function calculateInvoiceItemBase(
+type Props = {
   quantity: number,
   rate: number,
-  rate_type: RateType | null,
-  discount_type: ValueType | null,
+  discount_type: ValueType,
   discount_value: number,
+  rate_type: RateType | null,
   tax_rate: number | null,
-) {
+}
+
+export function calculateInvoiceItemBase({
+  quantity,
+  rate,
+  discount_type,
+  discount_value,
+  rate_type,
+  tax_rate
+} : Props) {
   // Convert Rate from rupees to Paise
   const originalRatePaise = toPaise(rate);
 
@@ -44,9 +53,9 @@ function calculateInvoiceItemBase(
   const amount = quantity * originalRatePaise;
   
   // Amount Excluding Tax
-  const taxRate = tax_rate ?? 0
+  const taxRate = Number(tax_rate) ?? 0
   const ratePaise =
-    rate_type === 'inclusive' && taxRate > 0
+    (rate_type === 'inclusive' && taxRate > 0)
       ? Math.round((originalRatePaise * 100) / (100 + taxRate))
       : originalRatePaise;
 
@@ -62,6 +71,9 @@ function calculateInvoiceItemBase(
 
     case 'fixed':
       itemDiscountAmount = toPaise(discount_value);
+      break;
+    
+    case 'none':
       break;
 
     default:
@@ -87,8 +99,6 @@ export function calculateInvoiceItemSummary({
   discount_value,
   rate_type,
   tax_rate,
-  cess_type,
-  cess_value,
   allocatedInvoiceDiscount
 }: InvoiceItemSummaryParams) {
   const {
@@ -96,22 +106,23 @@ export function calculateInvoiceItemSummary({
     amountExcludingTax,
     itemDiscountAmount,
     itemNetAmount
-  } = calculateInvoiceItemBase(
+  } = calculateInvoiceItemBase({
     quantity,
     rate,
-    rate_type,
     discount_type,
     discount_value,
+    rate_type,
     tax_rate
-  )
+  })
   
   // Calculate Tax Rates & Tax Amounts
   let taxableAmount = 0;
   let cgstRate = 0, sgstRate = 0, igstRate = 0;
   let cgstAmount = 0, sgstAmount = 0, igstAmount = 0;
-  let cessAmount = 0;
 
-  if(invoice_type === 'taxable' && tax_rate && cess_value) {
+  console.log('invoice type', invoice_type)
+
+  if(invoice_type === 'taxable' && tax_rate) {
     taxableAmount = Math.max(0, itemNetAmount - allocatedInvoiceDiscount);
     
     // Calculate Tax Rates & Amounts
@@ -124,23 +135,9 @@ export function calculateInvoiceItemSummary({
       cgstAmount = Math.round(taxableAmount * tax_rate / 200);
       sgstAmount = Math.round(taxableAmount * tax_rate / 200);
     }
-
-    // Calculate CESS Amount
-    switch (cess_type) {
-      case 'percentage':
-        cessAmount = Math.round(taxableAmount * cess_value / 100);
-        break;
-  
-      case 'fixed':
-        cessAmount = toPaise(cess_value);
-        break;
-  
-      default:
-        throw new Error(`Unsupported cess type: ${cess_type}`);
-    }
   }
 
-  const taxesTotal = cgstAmount + sgstAmount + igstAmount + cessAmount
+  const taxesTotal = cgstAmount + sgstAmount + igstAmount
 
   // Calculate Total Amount
   let totalAmount = itemNetAmount;
@@ -153,7 +150,7 @@ export function calculateInvoiceItemSummary({
     amount,
     amountExcludingTax,
     discount_amount: itemDiscountAmount,
-    invoice_discount_amount: '',
+    invoice_discount_amount: allocatedInvoiceDiscount,
     taxable_amount: taxableAmount,
     cgst_rate: cgstRate,
     sgst_rate: sgstRate,
@@ -161,7 +158,6 @@ export function calculateInvoiceItemSummary({
     cgst_amount: cgstAmount,
     sgst_amount: sgstAmount,
     igst_amount: igstAmount,
-    cess_amount: cessAmount,
     total_amount: totalAmount
   };
 } 

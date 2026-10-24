@@ -6,11 +6,6 @@ export type InvoiceType =
   | 'taxable'
   | 'exempt'
 
-export type InvoiceRoundOffMode = 
-  | 'none'
-  | 'up'
-  | 'down'
-
 export type InvoiceStatus =
   | "draft"
   | "issued"
@@ -20,44 +15,11 @@ export type InvoicePaymentStatus =
   | 'unpaid'
   | 'partially_paid'
   | 'paid'
-
-export type InvoiceActivityTypes =
-  | 'invoice_created'
-  | 'invoice_issued'
-  | 'invoice_cancelled'
-  | 'payment_received'
-  | 'credit_note_issued'
-  | 'debit_note_issued'
-  | 'refund_processed'
-  | 'review_added'
-  | 'invoice_downloaded'
-  | 'invoice_shared'
-  | 'status_changed'
-
-export type PaymentMethods =
-  | 'cash'
-  | 'upi'
-  | 'card'
-  | 'bank transfer'
-  | 'cheque'
-  | 'demand draft'
-  | 'voucher'
-  | 'credit_note'
-  | 'other'
-
-export type PaymentStatus = 
-  | 'PENDING'
-  | 'COMPLETED'
-  | 'FAILED'
-  | 'REFUNDED'
-  | 'CANCELLED'
-
-export type RefundStatus =
-  | "pending"
-  | "processed"
-  | "failed"
-  | "cancelled";
-
+  
+export type InvoiceRoundOffMode = 
+  | 'none'
+  | 'up'
+  | 'down'
 
 
 // ------ SQLite DB Table Types ------ //
@@ -70,15 +32,16 @@ export type Invoice = {
 
   invoice_number: string | null;
   invoice_date: string;
+  status: InvoiceStatus;
+  payment_status: InvoicePaymentStatus;
+  
   place_of_supply: string;
-
   sales_channel: string;
   handled_by: string;
   order_id: string | null;
   order_date: string | null;
 
   subtotal: number;
-  
   item_discounts_total: number;
 
   invoice_discount_type: ValueType;
@@ -91,12 +54,8 @@ export type Invoice = {
   grand_total: number;
   paid_total: number;
   
-  internal_note: string | null;
-  
-  status: InvoiceStatus;
-  
-  payment_status: InvoicePaymentStatus;
   payment_due_date: string | null;
+  internal_note: string | null;
 
   created_at: string;
   issued_at: string | null;
@@ -146,6 +105,14 @@ export type InvoiceDiscountProps = Pick<
   | 'invoice_discount_amount'
 >;
 
+export type InvoiceMetaProps = Pick<
+  Invoice,
+  | 'created_at'
+  | 'issued_at'
+  | 'cancelled_at'
+  | 'updated_at'
+>
+
 export type InvoiceRoundOffProps = Pick<
   Invoice,
   | 'round_off_mode'
@@ -157,16 +124,16 @@ export type InvoiceSummary = Pick<
   | 'is_igst'
   | 'subtotal'
   | 'item_discounts_total'
-  | 'coupon_discount_amount'
   | 'invoice_discount_amount'
-  | 'discounts_total'
-  | 'taxable_amount'
+  | 'round_off_mode'
+  | 'round_off_amount'
+  | 'grand_total'
+  | 'paid_total'
+> & Pick<
+  InvoiceTax,
+  | 'taxable_total'
   | 'cgst_total'
   | 'sgst_total'
   | 'igst_total'
   | 'cess_total'
-  | 'tax_total'
-  | 'round_off_mode'
-  | 'round_off_amount'
-  | 'grand_total'
 >

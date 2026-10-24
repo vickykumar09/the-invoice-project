@@ -3,9 +3,9 @@ import {
   PURCHASE_TYPES_VALUES,
 } from "@/features/invoices/constants/options/purchase-types";
 import { FormField } from "@/form/types";
-import { InvoiceInfoProps } from "../../types/invoice";
+import { InvoiceDetailsProps, InvoiceInfoProps } from "../../types/invoice";
 
-export const INVOICE_INFO_FIELDS: FormField<InvoiceInfoProps>[] = [
+export const INVOICE_INFO_FIELDS: FormField<InvoiceInfoProps & InvoiceDetailsProps>[] = [
   {
     key: "invoice_date",
     label: "Invoice Date",

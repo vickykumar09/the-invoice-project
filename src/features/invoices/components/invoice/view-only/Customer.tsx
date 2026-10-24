@@ -2,7 +2,7 @@ import { blue, gray } from "@/constants/color-palettes";
 import globalStyles from "@/styles/globalStyles";
 import { Feather, FontAwesome6 } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
-import { InvoiceCustomerDisplay } from "../../types/customer";
+import { InvoiceCustomerDisplay } from "../../../types/customer";
 import IconBtn from "@/components/IconBtn";
 
 // Address Formatter

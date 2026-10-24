@@ -43,29 +43,10 @@ export const ITEM_SCHEMA = `
         tax_rate = -1
         OR (tax_rate >= 0 AND tax_rate <= 100)
       ),
-    cess_type TEXT
-      CHECK (cess_type IN ('fixed', 'percentage')),
-    cess_value REAL 
-      CHECK (
-        CASE
-          WHEN cess_type IS NULL THEN
-            cess_value IS NULL
-
-          WHEN cess_type = 'percentage' THEN
-            cess_value IS NOT NULL
-            AND cess_value >= 0
-            AND cess_value <= 100
-
-          WHEN cess_type = 'fixed' THEN
-            cess_value IS NOT NULL
-            AND cess_value >= 0
-
-          ELSE 0
-        END
-      ),
-
+    
     is_active INTEGER NOT NULL DEFAULT 1
       CHECK (is_active IN (0, 1)),
+
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     is_synced INTEGER NOT NULL DEFAULT 0
@@ -84,3 +65,27 @@ export const ITEM_SCHEMA = `
       ON DELETE RESTRICT
   );
 `
+
+/** Future Version
+ *  cess_type TEXT
+      CHECK (cess_type IN ('fixed', 'percentage')),
+    cess_value REAL 
+      CHECK (
+        CASE
+          WHEN cess_type IS NULL THEN
+            cess_value IS NULL
+
+          WHEN cess_type = 'percentage' THEN
+            cess_value IS NOT NULL
+            AND cess_value >= 0
+            AND cess_value <= 100
+
+          WHEN cess_type = 'fixed' THEN
+            cess_value IS NOT NULL
+            AND cess_value >= 0
+
+          ELSE 0
+        END
+      )
+ * 
+ */

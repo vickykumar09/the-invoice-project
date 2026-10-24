@@ -30,7 +30,6 @@ export const INVOICE_SCHEMA = `
     order_date TEXT,
 
     subtotal INTEGER NOT NULL DEFAULT 0,
-
     item_discounts_total INTEGER NOT NULL DEFAULT 0,
 
     invoice_discount_type TEXT NOT NULL DEFAULT 'none'
@@ -127,14 +126,13 @@ export const INVOICE_ITEM_SCHEMA = `
     id TEXT PRIMARY KEY,
     business_id TEXT NOT NULL,
     invoice_id TEXT NOT NULL,
+    
     item_id TEXT,
-
     type TEXT NOT NULL
       CHECK (type IN ('product', 'service')),
     name TEXT NOT NULL,
     description TEXT,
     measure_unit_id INTEGER NOT NULL,
-
     rate INTEGER NOT NULL
       CHECK (rate >= 1 AND rate <= 1000000000),
     
@@ -151,7 +149,8 @@ export const INVOICE_ITEM_SCHEMA = `
     discount_value REAL NOT NULL DEFAULT 0,
     discount_amount INTEGER NOT NULL DEFAULT 0,
 
-    invoice_discount_amount INTEGER NOT NULL DEFAULT 0,
+    allocated_invoice_discount_amount INTEGER NOT NULL DEFAULT 0
+      CHECK (allocated_invoice_discount_amount >= 0),
 
     total_amount INTEGER NOT NULL DEFAULT 0,
 
@@ -178,26 +177,6 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
         tax_rate = -1
         OR (tax_rate >= 0 AND tax_rate <= 100)
       ),
-    cess_type TEXT NOT NULL
-      CHECK (cess_type IN ('none', 'fixed', 'percentage')),
-    cess_value REAL 
-      CHECK (
-        CASE
-          WHEN cess_type IS NULL THEN
-            cess_value IS NULL
-
-          WHEN cess_type = 'percentage' THEN
-            cess_value IS NOT NULL
-            AND cess_value >= 0
-            AND cess_value <= 100
-
-          WHEN cess_type = 'fixed' THEN
-            cess_value IS NOT NULL
-            AND cess_value >= 0
-
-          ELSE 0
-        END
-      ),
     
     taxable_amount INTEGER NOT NULL,
       
@@ -213,8 +192,6 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
       CHECK (igst_rate >= 0 AND igst_rate <= 100),
     igst_amount INTEGER NOT NULL DEFAULT 0,
       
-    cess_amount INTEGER NOT NULL DEFAULT 0,
-
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     is_synced INTEGER NOT NULL DEFAULT 0

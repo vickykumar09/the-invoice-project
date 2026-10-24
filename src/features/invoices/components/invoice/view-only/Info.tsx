@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import globalStyles from '@/styles/globalStyles'
 import { gray } from '@/constants/color-palettes'
 import { formatDateString } from '@/utils/date-time/format'
-import { InvoiceInfoProps } from '../../types/invoice'
+import { InvoiceInfoProps } from '../../../types/invoice'
 
 export default function InvoiceInfo({
   data
@@ -68,5 +68,6 @@ const styles = StyleSheet.create({
     flexShrink: 1.5,
     textAlign: 'right',
     fontSize: 15,
+    textTransform: 'capitalize'
   },
 });

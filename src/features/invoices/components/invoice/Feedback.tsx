@@ -1,42 +1,65 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import globalStyles from '@/styles/globalStyles'
-import { Feather, FontAwesome, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
+import { FontAwesome, Ionicons } from '@expo/vector-icons'
 import { gray } from '@/constants/color-palettes'
 
 export default function InvoiceFeedback() {
   const [show, setShow] = useState<boolean>(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
   // Get Invoice Feedback
   const getFeedback = () => {
+    if (feedback === null) {
+      // Feedback exists
+      console.log('getting feedback')
+      setFeedback('gotFeedback')
+      return
+    }
+    console.log('feedback')
     
   }
 
   return (
     <View>
+      <View style={globalStyles.flex_items_center_spaced_between}>
+        <Text style={{ fontSize: 16, fontWeight: 600 }}>
+          Customer Feedback
+        </Text>
+        {show ?
+          <FontAwesome
+            name="eye-slash"
+            size={18}
+            color={gray[5]}
+            onPress={() => setShow(false)}
+          /> :
+          <FontAwesome
+            name="eye"
+            size={18}
+            color={gray[5]}
+            onPress={() => {
+              getFeedback()
+              setShow(true);
+            }}
+          />
+        }
+      </View>
+
       <View style={globalStyles.flex_items_center}>
-        <View style={[globalStyles.iconWrapper, {backgroundColor: 'white', borderWidth: 1, borderColor: gray[1]}]}>
-          <Ionicons name="chatbox-ellipses-outline" size={26} color={gray[5]}/>
-        </View>
-        <View style={{ flex: 1}}>
-          <View style={globalStyles.flex_items_center_spaced_between}>
-            <Text style={{ fontSize: 16, flex: 1, fontWeight: 600 }}>
-              Customer Feedback
-            </Text>
-            {!show &&
-              <View style={globalStyles.flex_items_center}>
-                <Text>Show</Text>
-                <FontAwesome
-                  name="pencil"
-                  size={14}
-                  color={gray[5]}
-                  onPress={() => setShow(true)}
-                  style={{marginTop: 3}}
-                />
-              </View>
-            }
-          </View>
-          <Text style={{color: gray[6], fontWeight: 400}}>Get to know the customer replay</Text>
-        </View>
+        <Ionicons
+          name="chatbox-ellipses-outline"
+          size={18}
+          color={gray[4]}
+          style={{ marginTop: 2 }}
+        />
+        {show ?
+        <Text style={{color: gray[5], fontWeight: 400}}>
+          {feedback ?? 'No Feedback Found '}
+        </Text> :
+        <Text style={{color: gray[5], fontWeight: 400}}>
+          Click on the eye icon to view the customer feedback
+        </Text>
+        }
       </View>
     </View>
   )

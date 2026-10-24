@@ -2,12 +2,12 @@ import IconBtn from "@/components/IconBtn";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import TextLink from "@/components/ui/TextLink";
 import { blue, gray, orange, red, rose } from "@/constants/color-palettes";
-import InvoiceCustomer from "@/features/invoices/components/invoice/Customer";
-import InvoiceDetails from "@/features/invoices/components/invoice/Details";
+import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
 import InvoiceFeedback from "@/features/invoices/components/invoice/Feedback";
-import InvoiceInfo from "@/features/invoices/components/invoice/Info";
+import InvoiceInfo from "@/features/invoices/components/invoice/view-only/Info";
 import InvoiceInternalNote from "@/features/invoices/components/invoice/InternalNote";
-import InvoiceMeta from "@/features/invoices/components/invoice/Meta";
+import InvoicePDFActions from "@/features/invoices/components/invoice/InvoicePDFActions";
+import InvoiceMeta from "@/features/invoices/components/invoice/view-only/Meta";
 import InvoicePaymentDue from "@/features/invoices/components/invoice/PaymentDue";
 import InvoiceSummaryComponent from "@/features/invoices/components/invoice/Summary";
 import { InvoiceItemRow } from "@/features/invoices/components/rows/InvoiceItem";
@@ -19,24 +19,14 @@ import { InvoiceCustomerDisplay } from "@/features/invoices/types/customer";
 import { Invoice } from "@/features/invoices/types/invoice";
 import { InvoiceItem } from "@/features/invoices/types/item";
 import { mapInvoice, mapInvoiceToSummary } from "@/features/invoices/utils/mappers/invoice-mapper";
-import DatePicker from "@/form/components/DatePicker";
 import globalStyles from "@/styles/globalStyles";
-import { formatDateString } from "@/utils/date-time/format";
-import { fromPaise } from "@/utils/money/convert";
-import { formatCurrency } from "@/utils/money/format";
-import { Feather, FontAwesome, FontAwesome5, FontAwesome6, Ionicons } from "@expo/vector-icons";
+import { Feather, FontAwesome5, } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
 
 export default function InvoiceScreen() {
   const router = useRouter();
@@ -44,7 +34,7 @@ export default function InvoiceScreen() {
 
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [customer, setCustomer] = useState<InvoiceCustomerDisplay | null>(null);
-  const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([])
+  const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([]);
 
   
   const loadData = async () => {
@@ -58,6 +48,7 @@ export default function InvoiceScreen() {
       setInvoice(invoiceData);
       setCustomer(customerData);
       setInvoiceItems(itemsData);
+      console.log(itemsData)
     } catch (error) {
       console.log(error);
     }
@@ -72,7 +63,7 @@ export default function InvoiceScreen() {
     return <ActivityIndicator />;
   }
 
-  const { info, details } = mapInvoice(invoice)
+  const { info, details, meta } = mapInvoice(invoice)
   const summary = mapInvoiceToSummary(invoice);
 
   const sections = [
@@ -95,6 +86,7 @@ export default function InvoiceScreen() {
       path: "history",
     },
   ];
+  
 
   return (
     <>
@@ -174,18 +166,6 @@ export default function InvoiceScreen() {
             {/* Invoice Summary */}
             <View style={styles.container}>
               <InvoiceSummaryComponent summary={summary} />
-              <View style={{borderTopWidth: 1,  paddingTop: 10, gap: 10, borderStyle: 'dotted'}}>
-                <View style={globalStyles.flex_items_center_spaced_between}>
-                  <Text style={styles.titleTxt}>Paid Total</Text>
-                  <Text style={styles.valueTxt}>{formatCurrency(fromPaise(invoice.paid_total))}</Text>
-                </View>
-
-                <View style={globalStyles.flex_items_center_spaced_between}>
-                  <Text style={styles.titleTxt}>Balance Due</Text>
-                  <Text style={styles.valueTxt}>{formatCurrency(fromPaise(invoice.grand_total - invoice.paid_total))}</Text>
-                </View>
-
-              </View>
             </View>
             
             {/* End message */}
@@ -236,7 +216,7 @@ export default function InvoiceScreen() {
             </View>
 
             {/*Invoice Payment Due Date */}
-            <View style={[styles.section_two,]}>
+            <View style={[styles.section_two, { paddingHorizontal: 28}]}>
               <InvoicePaymentDue
                 issue_date={invoice.invoice_date}
                 payment_due_date={invoice.payment_due_date}
@@ -244,14 +224,14 @@ export default function InvoiceScreen() {
             </View>
 
             {/* Invoice Internal Note */}
-            <View style={styles.section_two}>
+            <View style={[styles.section_two, { paddingHorizontal: 28}]}>
               <InvoiceInternalNote
                 internal_note={invoice.internal_note}
               />
             </View>
 
             {/* Invoice Feedback */}
-            <View style={styles.section_two}>
+            <View style={[styles.section_two, { paddingHorizontal: 28}]}>
               <InvoiceFeedback/>
             </View>
 
@@ -260,51 +240,36 @@ export default function InvoiceScreen() {
               <InvoiceMeta
                 id={invoiceId as string}
                 invoice_type={invoice?.invoice_type}
-                created_at={invoice?.created_at}
-                updated_at={invoice?.updated_at}
+                data={meta}
               />
+            </View>
+
+            {/* Invoice PDF Actions - Share Invoice & Download Invoice*/}
+            <View style={styles.section_two}>
+              <InvoicePDFActions invoiceId={invoiceId}/>
             </View>
 
             {/* Cancel Invoice */}
-            <View style={styles.section_two}>
-              <ActionBtn
-                variant="filled"
-                iconName="eye"
-                btnLabel="Cancel Invoice"
-                rippleColor={rose[1]}
-                color={rose[7]}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  router.push({
-                    pathname: "/invoices/[invoiceId]/history",
-                    params: {
-                      invoiceId: invoiceId as string,
-                    },
-                  });
-                }}
-              />
-            </View>
-
-            {/* Download Invoice*/}
-            <View style={styles.section_two}>
-
-              <ActionBtn
-                variant="filled"
-                iconName="download"
-                btnLabel="Download Invoice"
-                rippleColor={rose[1]}
-                color={rose[7]}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  router.push({
-                    pathname: "/invoices/[invoiceId]/preview",
-                    params: {
-                      invoiceId: invoiceId as string,
-                    },
-                  });
-                }}
-              />
-            </View>
+            {invoice.payment_status === 'unpaid' &&
+              <View style={styles.section_two}>
+                <ActionBtn
+                  variant="filled"
+                  iconName="eye"
+                  btnLabel="Cancel Invoice"
+                  rippleColor={red[1]}
+                  color={red[7]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    router.push({
+                      pathname: "/invoices/[invoiceId]/history",
+                      params: {
+                        invoiceId: invoiceId as string,
+                      },
+                    });
+                  }}
+                />
+              </View>
+            }
           </View>
         </ScrollView>
       </SafeAreaView>

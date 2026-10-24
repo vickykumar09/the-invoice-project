@@ -9,10 +9,63 @@ export function validateInvoiceItem(
 ) : InvoiceItemValidationErrors {
   const errors: InvoiceItemValidationErrors = {};
 
+  const {
+    id,
+    business_id,
+    invoice_id,
+    item_id,
+    type,
+    name,
+    description,
+    measure_unit_id,
+    rate,
+    quantity,
+    amount,
+    amount_excluding_tax,
+    discount_type,
+    discount_value,
+    discount_amount,
+  } = invoiceItem
+
   // Required Fields
-  if(!invoiceItem.id) {
+  if(!id) {
     errors.id = "Invoice Item ID is required."
   }
-
+  if(!business_id) {
+    errors.business_id = "Business ID is required."
+  }
+  if(!invoice_id) {
+    errors.invoice_id = "Invoice ID is required."
+  }
+  if(!type) {
+    errors.type = "Invoice Item ID is required."
+  }
+  if(!name) {
+    errors.name = "Item name is required."
+  }
+  if(!measure_unit_id) {
+    errors.measure_unit_id = "Item measure unit is required."
+  }
+  if(!rate) {
+    errors.rate = "Rate is required."
+  }
+  if(!quantity) {
+    errors.quantity = "Quantity is required."
+  }
+  if(!amount) {
+    errors.amount = "Amount is required."
+  }
+  if(!amount_excluding_tax) {
+    errors.amount_excluding_tax = "Amount Excluding Tax is required."
+  }
+  if(!discount_type) {
+    errors.discount_type = "Discount Type is required."
+  }
+  if(!discount_value) {
+    errors.discount_value = "Discount Value is required."
+  }
+  if(!discount_amount) {
+    errors.discount_amount = "Discount Amount is required."
+  }
   return errors;
 }

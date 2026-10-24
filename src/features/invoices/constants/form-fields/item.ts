@@ -1,7 +1,7 @@
 import { FormField } from "@/form/types";
-import { NewInvoiceItem } from "../../types/item"
+import { InvoiceItem, InvoiceItemTax } from "../../types/item"
 
-export const INVOICE_ITEM_FORM_FIELDS: FormField<NewInvoiceItem>[] = [
+export const INVOICE_ITEM_FORM_FIELDS: FormField<InvoiceItem>[] = [
   {
     key: 'type',
     label: 'Type',
@@ -106,7 +106,7 @@ export const INVOICE_ITEM_FORM_FIELDS: FormField<NewInvoiceItem>[] = [
 ] as const;
 
 // Invoice Item Discount Fields
-export const INVOICE_ITEM_DISCOUNT_FIELDS: FormField<NewInvoiceItem>[] = [
+export const INVOICE_ITEM_DISCOUNT_FIELDS: FormField<InvoiceItem>[] = [
   {
     key: 'discount_type',
     label: 'Discount Type',
@@ -114,7 +114,7 @@ export const INVOICE_ITEM_DISCOUNT_FIELDS: FormField<NewInvoiceItem>[] = [
     type: 'Selector',
     props: {
       options: [
-        // { id: 1, label: 'None', value: 'none' },
+        { id: 1, label: 'None', value: 'none' },
         { id: 2, label: 'Percentage', value: 'percentage' },
         { id: 2, label: 'Fixed', value: 'fixed' },
       ],
@@ -131,6 +131,7 @@ export const INVOICE_ITEM_DISCOUNT_FIELDS: FormField<NewInvoiceItem>[] = [
     type: 'TextInput',
     props: {
       placeholder: '20.00',
+      keyboardType: 'numeric'
     },
 
     constraints: {
@@ -147,7 +148,7 @@ export const INVOICE_ITEM_DISCOUNT_FIELDS: FormField<NewInvoiceItem>[] = [
 
 
 // Invoice Item Tax Fields
-export const INVOICE_ITEM_TAX_FORM_FIELDS: FormField<NewInvoiceItem>[] = [
+export const INVOICE_ITEM_TAX_FORM_FIELDS: FormField<InvoiceItemTax>[] = [
   { 
     key: 'hsn_sac_code',
     label: 'HSN / SAC Code',
@@ -196,37 +197,5 @@ export const INVOICE_ITEM_TAX_FORM_FIELDS: FormField<NewInvoiceItem>[] = [
       type: 'decimal',
       required: true,
     }
-  },
-  { 
-    key: 'cess_type',
-    label: 'CESS Type',
-
-    type: 'Selector',
-    props: {
-      options: [
-        { id: 1, label: 'Percentage', value: 'percentage' },
-        { id: 2, label: 'Fixed', value: 'fixed' },
-      ] as const
-    },
-
-    constraints: {
-      type: 'string',
-      required: true,
-    }
-  },
-  { 
-    key: 'cess_value',
-    label: 'CESS Value',
-
-    type: 'TextInput',
-    props: {
-      placeholder: '0.00',
-      keyboardType: 'numeric',
-    },
-
-    constraints: {
-      type: 'decimal',
-      required: true,
-    }
-  },
+  }
 ] as const;

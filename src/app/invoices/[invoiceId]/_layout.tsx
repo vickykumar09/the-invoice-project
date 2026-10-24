@@ -66,14 +66,6 @@ export default function InvoiceLayout() {
             headerShown: false
           }}
         />
-        
-        {/* Insights */}
-        <Stack.Screen
-          name="(insights)/preview"
-          options={{
-            headerTitle: "Invoice Preview",
-          }}
-        />
       </Stack>
     </InvoiceContext.Provider>
   );

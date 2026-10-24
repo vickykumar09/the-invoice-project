@@ -18,7 +18,6 @@ export default function InvoiceSummaryComponent({
     subtotal,
     item_discounts_total,
     invoice_discount_amount,
-    discounts_total,
     taxable_amount,
     cgst_total,
     sgst_total,
@@ -62,17 +61,8 @@ export default function InvoiceSummaryComponent({
     },
   ];
 
-  const [expanded, setExpanded] = useState<string[]>([]);
-  const toggleSection = (title: string) => {
-    setExpanded((prev) =>
-      prev.includes(title)
-        ? prev.filter((item) => item !== title)
-        : [...prev, title],
-    );
-  };
-
   return (
-    <View style={{ gap: 8 }}>
+    <View style={styles.container}>
       <View style={globalStyles.flex_items_center_spaced_between}>
         <Text
           style={{
@@ -85,65 +75,44 @@ export default function InvoiceSummaryComponent({
         </Text>
       </View>
 
-      <View style={{ gap: 6 }}>
-        {summaryItems.map((each) => {
-          const { title, amount, breakdown } = each;
-          return (
-            <View key={title}>
-              <View style={globalStyles.flex_items_center_spaced_between}>
-                <Pressable
-                  onPress={() => toggleSection(title)}
-                  style={[globalStyles.flex_items_center, { gap: 2 }]}
-                >
-                  <Text style={styles.titleTxt}>{title}</Text>
-
-                  {breakdown && (
-                    <Feather
-                      name={
-                        expanded.includes(title) ? "chevron-up" : "chevron-down"
-                      }
-                      size={16}
-                      style={{ marginTop: 4 }}
-                    />
-                  )}
-                </Pressable>
-                <Text style={styles.valueTxt}>
-                  {title === "Round Off" && getRoundOffSign(round_off_mode)}
-                  {formatCurrency(fromPaise(amount))}
-                </Text>
-              </View>
-
-              <View style={{ gap: 6, marginLeft: 12, marginTop: 6 }}>
-                {expanded.includes(title) &&
-                  breakdown?.map((detail) => (
-                    <View
-                      key={detail.title}
-                      style={globalStyles.flex_items_center_spaced_between}
-                    >
-                      <Text style={styles.titleTxt}>{detail.title}</Text>
-                      <Text style={styles.valueTxt}>
-                        {formatCurrency(fromPaise(detail.amount))}
-                      </Text>
-                    </View>
-                  ))}
-              </View>
-            </View>
-          );
-        })}
-      </View>
+      {summaryItems.map((each) => {
+        const { title, amount } = each;
+        return (
+          <View key={title} style={globalStyles.flex_items_center_spaced_between}>
+            <Text style={styles.titleTxt}>{title}</Text>
+            <Text style={styles.valueTxt}>
+              {title === "Round Off" && getRoundOffSign(round_off_mode)}
+              {formatCurrency(fromPaise(amount))}
+            </Text>
+          </View>
+        );
+      })}
 
       {/* Grand Total */}
-      <View
-        style={[
+      <View style={[
           globalStyles.flex_items_center_spaced_between,
-          { borderTopWidth: 1, borderStyle: "dotted", paddingVertical: 8 },
+          { borderTopWidth: 1, borderBottomWidth: 1, borderStyle: "dotted", paddingVertical: 8 },
         ]}
       >
-        <Text style={{ fontSize: 16, fontWeight: 600, color: gray[6] }}>
-          Grand Total
-        </Text>
+        <Text style={{ fontSize: 16, fontWeight: 600, color: gray[9] }}>Grand Total</Text>
         <Text style={{ fontSize: 16, fontWeight: 600 }}>
           {formatCurrency(fromPaise(grand_total))}
+        </Text>
+      </View>
+
+      {/* Paid Total */}
+      <View style={globalStyles.flex_items_center_spaced_between}>
+        <Text style={styles.titleTxt}>Paid Total</Text>
+        <Text style={styles.valueTxt}>
+          {formatCurrency(fromPaise(summary.paid_total))}
+        </Text>
+      </View>
+
+      {/* Balance Due */}
+      <View style={globalStyles.flex_items_center_spaced_between}>
+        <Text style={styles.titleTxt}>Balance Due</Text>
+        <Text style={styles.valueTxt}>
+          {formatCurrency(fromPaise(summary.grand_total - summary.paid_total))}
         </Text>
       </View>
     </View>
@@ -151,6 +120,9 @@ export default function InvoiceSummaryComponent({
 }
 
 const styles = StyleSheet.create({
+  container: {
+    gap: 8
+  },
   titleTxt: {
     fontSize: 15,
     color: gray[6],

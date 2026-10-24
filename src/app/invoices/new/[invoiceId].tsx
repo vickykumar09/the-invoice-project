@@ -1,13 +1,12 @@
 import TextLink from "@/components/ui/TextLink";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { blue, gray, red, rose } from "@/constants/color-palettes";
-import InvoiceCustomer from "@/features/invoices/components/invoice/Customer";
-import InvoiceInfo from "@/features/invoices/components/invoice/Info";
-import InvoiceDetails from "@/features/invoices/components/invoice/Details";
+import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
+import InvoiceInfo from "@/features/invoices/components/invoice/view-only/Info";
 import InvoiceDiscount from "@/features/invoices/components/invoice/new/Discount";
 import InvoiceRoundOff from "@/features/invoices/components/invoice/new/RoundOff";
 import InvoiceItems from "@/features/invoices/components/invoice/Items";
-import InvoiceMeta from "@/features/invoices/components/invoice/Meta";
+import InvoiceMeta from "@/features/invoices/components/invoice/view-only/Meta";
 import InvoiceSummaryComponent from "@/features/invoices/components/invoice/Summary";
 import InvoiceCustomerFormComponent from "@/features/invoices/components/invoice/new/Customer";
 import InvoiceItemComponent from "@/features/invoices/components/invoice/new/Item";
@@ -31,6 +30,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import InvoiceShipping from "@/features/invoices/components/invoice/new/Shipping";
 import InvoiceBilling from "@/features/invoices/components/invoice/new/Billing";
 import IconBtn from "@/components/IconBtn";
+import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
 
 // Check Invoice Id existence
 // Check Invoice Status === 'draft'
@@ -73,6 +73,7 @@ export default function InvoiceIssueScreen() {
       setInvoice(invoiceData);
       setCustomer(customerData);
       setInvoiceItems(itemsData);
+      console.log(itemsData)
     } catch (error) {
       console.log(error);
     }
@@ -87,11 +88,12 @@ export default function InvoiceIssueScreen() {
     return <ActivityIndicator />;
   }
 
-  // Separte invoice data
-  const { info, details, discount, roundoff } = mapInvoice(invoice);
+  // Destructure invoice data
+  const { info, details, discount, roundoff, meta } = mapInvoice(invoice);
 
   // Invoice Summary
   const summary = calculateInvoiceSummary(invoiceItems, invoice);
+  console.log('Invoice Summary', summary)
 
   // Handles adding a new invoice item to the current draft invoice.
   const handleAddInvoiceItem = (item: InvoiceItem) => {
@@ -272,8 +274,7 @@ export default function InvoiceIssueScreen() {
                   <InvoiceMeta
                     id={invoiceId as string}
                     invoice_type={invoice?.invoice_type}
-                    created_at={invoice?.created_at}
-                    updated_at={invoice?.updated_at}
+                    data={meta}
                   />
                 </View>
 

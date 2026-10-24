@@ -8,7 +8,9 @@ import IconBtn from '@/components/IconBtn';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 export default function InvoiceTransactionsScreen() {
+  const router = useRouter();
   const { invoiceId } = useLocalSearchParams();
+  
   const transactions = [
     {
       icon: "rupee-sign",
@@ -35,11 +37,10 @@ export default function InvoiceTransactionsScreen() {
       path: "refunds",
     },
   ];
-  const router = useRouter();
+  
   return (
-    <View>
+    <View style={{gap: 12}}>
       <InvoiceHero/>
-      <Text>index</Text>
       <View style={styles.container}>
         {transactions.map((each) => {
           const { icon, title, subtitle, path } = each;
@@ -69,7 +70,7 @@ export default function InvoiceTransactionsScreen() {
                   <Text style={{ fontSize: 16, fontWeight: 600 }}>
                     {title}
                   </Text>
-                  <Text style={{ color: gray[6] }}>{subtitle}</Text>
+                  <Text style={{ color: gray[5] }}>{subtitle}</Text>
                 </View>
               </View>
               <IconBtn
@@ -94,6 +95,7 @@ export default function InvoiceTransactionsScreen() {
 
 const styles = StyleSheet.create({
   container: {
+    height: '100%',
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: gray[1],

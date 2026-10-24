@@ -35,30 +35,28 @@ export default function InvoicePaymentDue({
   //   paymentDueDate < today;
   return (
     <View>
+      <View style={globalStyles.flex_items_center_spaced_between}>
+        <Text style={{ fontSize: 16, flex: 1, fontWeight: 600 }}>
+          Payment Due On
+        </Text>
+        {!edit &&
+          <FontAwesome
+            name="pencil"
+            size={18}
+            color={gray[5]}
+            onPress={() => setEdit(true)}
+          />
+        }
+      </View>
+      
       <View style={globalStyles.flex_items_center}>
-        <View style={[globalStyles.iconWrapper, {backgroundColor: 'white', borderWidth: 1, borderColor: gray[1]}]}>
-          <Ionicons name="calendar-outline" size={26} color={gray[6]}/>
-        </View>
-        <View style={{ flex: 1}}>
-          <View style={globalStyles.flex_items_center_spaced_between}>
-            <Text style={{ fontSize: 16, flex: 1, fontWeight: 600 }}>
-              Payment Due On
-            </Text>
-            {!edit &&
-              <View style={globalStyles.flex_items_center}>
-                <Text>Edit</Text>
-                <FontAwesome
-                  name="pencil"
-                  size={14}
-                  color={gray[5]}
-                  onPress={() => setEdit(true)}
-                  style={{marginTop: 3}}
-                />
-              </View>
-            }
-          </View>
-          <Text style={{color: gray[6], fontWeight: 400}}>{formatDateString(payment_due_date)}</Text>
-        </View>
+        <Ionicons
+          name="calendar-outline"
+          size={18}
+          color={gray[4]}
+          style={{ marginTop: 2 }}
+        />
+        <Text style={{color: gray[5], fontWeight: 400}}>{formatDateString(payment_due_date)}</Text>
       </View>
 
 

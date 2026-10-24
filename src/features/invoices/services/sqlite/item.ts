@@ -1,38 +1,109 @@
 import { getDB } from "@/libs/db/database";
 import * as Crypto from "expo-crypto";
 import { businessInfo } from "@/constants/business";
-import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
-import { InvoiceItem, NewInvoiceItem } from "../../types/item";
+import { calculateInvoiceItemBase, calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
+import { InvoiceItem, InvoiceItemTax, NewInvoiceItem } from "../../types/item";
 import { Result } from "@/types/shared";
 import { validateInvoiceItem } from "../../utils/validators/item";
 import { toPaise } from "@/utils/money/convert";
 import { InvoiceType } from "../../types/invoice";
 
 
+
+async function createInvoiceItem(
+  invoiceId: string,
+  item: InvoiceItemData,
+  taxes?: InvoiceItemTax
+) {
+  const db = await getDB();
+
+  const now = new Date().toISOString();
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    // 1. Insert invoice item
+    const res = await txn.runAsync(
+      `INSERT INTO invoice_items (
+        id,
+        invoice_id,
+        name,
+        quantity,
+        rate,
+        created_at,
+        updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      item.id,
+      invoiceId,
+      item.name,
+      item.quantity,
+      item.rate,
+      now,
+      now
+    );
+
+    // 2. Get the generated invoice item ID
+    const invoiceItemId = res.lastInsertRowId;
+
+    // 3. Insert tax details when provided
+    if (taxes) {
+      await txn.runAsync(
+        `INSERT INTO invoice_item_taxes (
+          invoice_item_id,
+          hsn_sac_code,
+          rate_type,
+          tax_rate
+        ) VALUES (?, ?, ?, ?)`,
+        item.id,
+        taxes.hsn_sac_code,
+        taxes.rate_type,
+        taxes.tax_rate,
+      );
+    }
+  });
+}
+
 // Insert Invoice Item to an invoice
 export const insertInvoiceItem = async (
   invoiceId: string,
-  invoiceType: InvoiceType,
-  insertData: NewInvoiceItem,
+  invoiceItemData: InvoiceItem,
+  invoiceItemTaxData: InvoiceItemTax
 ): Promise<Result<InvoiceItem>> => {
-  console.log('inset', insertData)
+  const { quantity, rate, discount_type, discount_value } = invoiceItemData;
+  const { rate_type, tax_rate } = invoiceItemTaxData;
+
   // 1. Calculate Values
+  const {
+    amount,
+    amountExcludingTax,
+    itemDiscountAmount
+  } = calculateInvoiceItemBase({
+    quantity,
+    rate,
+    discount_type,
+    discount_value,
+    rate_type,
+    tax_rate
+  })
   const now = new Date().toISOString();
 
   // 2. Generate Insert Item Object
   const invoiceItem: InvoiceItem = {
-    ...insertData,
+    ...invoiceItemData,
 
     // System Generated Fields
     id: Crypto.randomUUID(),
     business_id: businessInfo.code,
     invoice_id: invoiceId,
-    rate: toPaise(insertData.rate),
-
-    // System Generated
+    
     created_at: now,
     updated_at: now,
     is_synced: false,
+    
+    // Calculated Fields
+    amount: amount,
+    amount_excluding_tax: amountExcludingTax,
+    discount_amount: itemDiscountAmount,
+
+    rate: toPaise(invoiceItemData.rate),
   };
 
   // 3. Validate Insert Invoice Item Object
@@ -50,7 +121,7 @@ export const insertInvoiceItem = async (
     };
   }
 
-  // 4. DB operation
+  // 4. DB operation - Insert Invoice Item & Invoice Item Tax (when invoice type is taxable)
   const columns = Object.keys(invoiceItem);
   const values = Object.values(invoiceItem);
 

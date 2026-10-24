@@ -2,10 +2,7 @@ import FormGuidelines from "@/components/common/FormGuidelines";
 import PageMessage from "@/components/common/PageMessage";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { gray, rose } from "@/constants/color-palettes";
-import {
-  ITEM_FORM_FIELDS,
-  ITEM_TAX_FORM_FIELDS,
-} from "@/features/catalog/constants/form-fields/item";
+import { ITEM_FORM_FIELDS, ITEM_TAX_FORM_FIELDS } from "@/features/catalog/constants/form-fields/item";
 
 import { INITIAL_ITEM_STATE } from "@/features/catalog/constants/initial-states/item";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";

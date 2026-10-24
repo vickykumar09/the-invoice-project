@@ -2,26 +2,27 @@ import { gray } from "@/constants/color-palettes";
 import globalStyles from "@/styles/globalStyles";
 import { formatDateString } from "@/utils/date-time/format";
 import { StyleSheet, Text, View } from "react-native";
-import { INVOICE_TYPE_DETAILS } from "../../constants/invoice-types";
-import { InvoiceType } from "../../types/invoice";
+import { INVOICE_TYPE_DETAILS } from "../../../constants/invoice-types";
+import { InvoiceMetaProps, InvoiceType } from "../../../types/invoice";
 
 type Props = {
   id: string;
   invoice_type: InvoiceType;
-  created_at: string;
-  issued_at: string;
-  cancelled_at: string;
-  updated_at: string;
+  data: InvoiceMetaProps;
 };
 
 export default function InvoiceMeta({
   id,
   invoice_type,
-  created_at,
-  issued_at,
-  cancelled_at,
-  updated_at,
+  data
 }: Props) {
+  const {
+    created_at,
+    issued_at,
+    cancelled_at,
+    updated_at
+  } = data;
+
   return (
     <View style={styles.container}>
       <View style={styles.idContainer}>

@@ -24,14 +24,8 @@ import { toInvoiceInsert } from "@/features/invoices/utils/mappers";
 import { useConfirmBack } from "@/hooks/useConfirmBack";
 
 import FormGuidelines from "@/components/common/FormGuidelines";
-import {
-  INVOICE_INFO_FIELDS,
-  INVOICE_INFO_GUIDELINES,
-} from "@/features/invoices/constants/form-fields/info";
-import {
-  InvoiceInfoProps,
-  InvoiceType,
-} from "@/features/invoices/types/invoice";
+import { INVOICE_INFO_FIELDS, INVOICE_INFO_GUIDELINES } from "@/features/invoices/constants/form-fields/info";
+import { InvoiceDetailsProps, InvoiceInfoProps, InvoiceType } from "@/features/invoices/types/invoice";
 import Form from "@/form/Form";
 import { validateForm } from "@/form/validators/form";
 import globalStyles from "@/styles/globalStyles";
@@ -130,7 +124,7 @@ export default function NewInvoiceScreen() {
             />
 
             {/* Form */}
-            <Form<InvoiceInfoProps>
+            <Form<InvoiceInfoProps & InvoiceDetailsProps>
               sections={[{ fields: INVOICE_INFO_FIELDS }]}
               initialData={INITIAL_INVOICE_STATE}
               fieldRenderer={invoiceFormRenderer}
@@ -163,7 +157,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     paddingVertical: 20,
     gap: 12,
-
     alignItems: 'center',
     justifyContent: 'center'
   },

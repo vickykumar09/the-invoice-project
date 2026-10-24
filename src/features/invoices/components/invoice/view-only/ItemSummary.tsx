@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { InvoiceType } from '../../types/invoice';
-import { InvoiceItem } from '../../types/item';
+import { InvoiceType } from '../../../types/invoice';
+import { InvoiceItem } from '../../../types/item';
 import globalStyles from '@/styles/globalStyles';
 import { formatCurrency } from '@/utils/money/format';
 import { fromPaise } from '@/utils/money/convert';

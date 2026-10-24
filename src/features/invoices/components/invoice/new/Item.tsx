@@ -1,10 +1,9 @@
 import FormGuidelines from "@/components/common/FormGuidelines";
-import PageMessage from "@/components/common/PageMessage";
 import ModalHeader from "@/components/headers/ModalHeader";
-import { blue, gray, rose } from "@/constants/color-palettes";
+import { gray, rose } from "@/constants/color-palettes";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";
 import { InvoiceType } from "@/features/invoices/types/invoice";
-import { InvoiceItem } from "@/features/invoices/types/item";
+import { InvoiceItem, InvoiceItemTax } from "@/features/invoices/types/item";
 import { calculateInvoiceItemSummary } from "@/features/invoices/utils/calculators/invoiceItemSummary";
 import Form from "@/form/Form";
 import { FormController } from "@/form/types";
@@ -12,15 +11,14 @@ import { useModal } from "@/hooks/useModal";
 import globalStyles from "@/styles/globalStyles";
 import modalStyle from "@/styles/modalStyles";
 import { confirmDiscard } from "@/utils/alerts";
-import { Feather, FontAwesome, FontAwesome6 } from "@expo/vector-icons";
-import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { INVOICE_ITEM_DISCOUNT_FIELDS, INVOICE_ITEM_FORM_FIELDS, INVOICE_ITEM_TAX_FORM_FIELDS } from "../../../constants/form-fields/item";
 import { INITIAL_INVOICE_ITEM_STATE } from "../../../constants/initial-states/invoice-item";
 import IconBtn from "@/components/IconBtn";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { insertInvoiceItem } from "@/features/invoices/services/sqlite/item";
-import InvoiceItemSummary from "../ItemSummary";
-import Counter from "@/form/components/Counter";
+import InvoiceItemSummary from "../view-only/ItemSummary";
 
 type Props = {
   invoice_id: string;
@@ -46,13 +44,50 @@ export default function InvoiceItemComponent({
       : [])
   ];
 
+  // Handle Invoice Item Addition
+  const handleSubmit = async (data) => {
+    if (!invoice_id) {
+      Alert.alert("Delete failed", "Invoice Item ID is missing.");
+      return;
+    }
+
+    const {
+      hsn_sac_code,
+      rate_type,
+      tax_rate,
+      ...itemData
+    } = data;
+
+
+
+    const res = await insertInvoiceItem(invoice_id, invoice_type, data);
+    if (!res.success) {
+      // if (res.error.code === "VALIDATION_ERROR") {
+      //   setErrors(res.error.fields ?? {});
+      // }
+
+      Alert.alert(res.error.message);
+      return;
+    }
+
+    Alert.alert('success')
+
+    onAddItem(data);
+    closeModal();
+  }
+
   // Render Footer
   const renderFooter = ({
     data,
     setErrors
   }: FormController<InvoiceItem>) => {
     // First convert the form values to db types with toInsert invoice before sending to calculator
+    data.invoice_type = invoice_type;
+    data.is_igst = is_igst;
+    data.allocatedInvoiceDiscount = 0;
+    console.log('data', data)
     const summary = calculateInvoiceItemSummary(data);
+    console.log("Invoice Item Summary", summary)
 
     return (
       <View style={styles.footerContainer}>
@@ -80,29 +115,6 @@ export default function InvoiceItemComponent({
       </View>
     );
   };
-
-  // Handle Invoice Item Addition
-  const handleSubmit = async (data) => {
-    if (!invoice_id) {
-      Alert.alert("Delete failed", "Invoice Item ID is missing.");
-      return;
-    }
-
-    const res = await insertInvoiceItem(invoice_id, invoice_type, data);
-    if (!res.success) {
-      // if (res.error.code === "VALIDATION_ERROR") {
-      //   setErrors(res.error.fields ?? {});
-      // }
-
-      Alert.alert(res.error.message);
-      return;
-    }
-
-    Alert.alert('success')
-
-    onAddItem(data);
-    closeModal();
-  }
 
   return (
     <>
@@ -137,7 +149,7 @@ export default function InvoiceItemComponent({
               <View style={{ gap: 12 }}>
                 <Text style={{padding: 20, backgroundColor: 'white', textAlign: "center"}}>"This item will be added only to the current invoice and will not be saved to your catalog items."</Text>
 
-                <Form<InvoiceItem>
+                <Form<InvoiceItem & InvoiceItemTax>
                   initialData={INITIAL_INVOICE_ITEM_STATE}
                   sections={formSections}
                   fieldRenderer={itemFieldRenderer}

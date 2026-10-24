@@ -8,7 +8,7 @@ import modalStyle from "@/styles/modalStyles";
 import ModalHeader from "@/components/headers/ModalHeader";
 import { formatCurrency } from "@/utils/money/format";
 import { InvoiceStatus, InvoiceType } from "../../types/invoice";
-import InvoiceItemSummary from "../invoice/ItemSummary";
+import InvoiceItemSummary from "../invoice/view-only/ItemSummary";
 import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { deleteInvoiceItem } from "../../services/sqlite/item";

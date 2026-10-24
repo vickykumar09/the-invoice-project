@@ -1,5 +1,4 @@
-import { Item, ItemTax, ItemType } from "@/features/catalog/types";
-import { ValueType } from "@/types/shared";
+import { Item, ItemTax } from "@/features/catalog/types";
 import { Invoice } from "./invoice";
 
 // ------ INVOICE ITEM ------ //
@@ -16,13 +15,11 @@ export type InvoiceItem = Pick<
   id: string;
   business_id: string;  
   invoice_id: string;
+
   item_id: string | null;
-  
   quantity: number;
-  
   amount: number;
   amount_excluding_tax: number;
-  
   discount_amount: number;
   invoice_discount_amount: number;
 
@@ -40,8 +37,6 @@ export type InvoiceItemTax = Pick<
   | 'hsn_sac_code'
   | 'rate_type'
   | 'tax_rate'
-  | 'cess_type'
-  | 'cess_value'
 > & {
   invoice_item_id: string;
   taxable_amount: number;
@@ -51,33 +46,11 @@ export type InvoiceItemTax = Pick<
   sgst_amount: number;
   igst_rate: number;
   igst_amount: number;
-  cess_amount: number;
   
   // Meta
   created_at: string;
   updated_at: string;
   is_synced: boolean;
-}
-
-
-export type NewInvoiceItem = Pick<
-  InvoiceItem,
-  | 'invoice_id'
-  | 'item_id'
-  | 'name'
-  | 'description'
-  | 'measure_unit_id'
-  | 'quantity'
-  | 'rate'
-  | 'rate_type'
-  | 'discount_type'
-  | 'discount_value'
-  // | 'hsn_sac_code'
-  // | 'tax_rate'
-  // | 'cess_type'
-  // | 'cess_value'
-> & {
-  
 }
 
 
@@ -98,6 +71,4 @@ Pick<
   InvoiceItemTax,
   | 'rate_type'
   | 'tax_rate'
-  | 'cess_type'
-  | 'cess_value'
 >
