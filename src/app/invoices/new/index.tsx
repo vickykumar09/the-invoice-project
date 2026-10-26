@@ -132,7 +132,9 @@ export default function NewInvoiceScreen() {
             />
 
             {/* Form Guidelines */}
-            <FormGuidelines points={INVOICE_INFO_GUIDELINES} />
+            <FormGuidelines 
+              points={INVOICE_INFO_GUIDELINES}
+            />
           </View>
         </ScrollView>
       </SafeAreaView>

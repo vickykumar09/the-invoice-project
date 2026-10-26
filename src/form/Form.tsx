@@ -35,9 +35,7 @@ export default function Form<T extends object>({
     handleChange,
     handleBlur,
   } = useForm<T>(initialData);
-
-  console.log(data);
-
+  
   return (
     <View style={styles.container}>
       {sections.map((section, index) => {

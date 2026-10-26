@@ -1,4 +1,4 @@
-import { InvoiceItem } from "../../types/item";
+import { InvoiceItem, InvoiceItemTax } from "../../types/item";
 
 export type InvoiceItemValidationErrors = Partial<
   Record<keyof InvoiceItem, string>
@@ -66,6 +66,40 @@ export function validateInvoiceItem(
   }
   if(!discount_amount) {
     errors.discount_amount = "Discount Amount is required."
+  }
+  return errors;
+}
+
+
+// Invoice Item Tax Validator
+export type InvoiceItemTaxValidationErrors = Partial<
+  Record<keyof InvoiceItemTax, string>
+>
+
+export function validateInvoiceItemTax(
+  invoiceItemTax: InvoiceItemTax
+) : InvoiceItemTaxValidationErrors {
+  const errors: InvoiceItemTaxValidationErrors = {};
+
+  const {
+    invoice_item_id,
+    hsn_sac_code,
+    rate_type,
+    tax_rate
+  } = invoiceItemTax
+
+  // Required Fields
+  if(!invoice_item_id) {
+    errors.invoice_item_id = "Invoice Item ID is required."
+  }
+  if(!hsn_sac_code) {
+    errors.hsn_sac_code = "Business ID is required."
+  }
+  if(!rate_type) {
+    errors.rate_type = "Invoice ID is required."
+  }
+  if(!tax_rate) {
+    errors.tax_rate = "Invoice Item ID is required."
   }
   return errors;
 }

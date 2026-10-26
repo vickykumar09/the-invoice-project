@@ -4,7 +4,7 @@ import { businessInfo } from "@/constants/business";
 import { calculateInvoiceItemBase, calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
 import { InvoiceItem, InvoiceItemTax, NewInvoiceItem } from "../../types/item";
 import { Result } from "@/types/shared";
-import { validateInvoiceItem } from "../../utils/validators/item";
+import { validateInvoiceItem, validateInvoiceItemTax } from "../../utils/validators/item";
 import { toPaise } from "@/utils/money/convert";
 import { InvoiceType } from "../../types/invoice";
 
@@ -64,18 +64,15 @@ async function createInvoiceItem(
 // Insert Invoice Item to an invoice
 export const insertInvoiceItem = async (
   invoiceId: string,
+  invoiceType: InvoiceType,
   invoiceItemData: InvoiceItem,
   invoiceItemTaxData: InvoiceItemTax
 ): Promise<Result<InvoiceItem>> => {
-  const { quantity, rate, discount_type, discount_value } = invoiceItemData;
-  const { rate_type, tax_rate } = invoiceItemTaxData;
-
   // 1. Calculate Values
-  const {
-    amount,
-    amountExcludingTax,
-    itemDiscountAmount
-  } = calculateInvoiceItemBase({
+  const { quantity, rate, discount_type, discount_value } = invoiceItemData;
+  const { hsn_sac_code, rate_type, tax_rate } = invoiceItemTaxData;
+
+  const { amount, amountExcludingTax, itemDiscountAmount } = calculateInvoiceItemBase({
     quantity,
     rate,
     discount_type,
@@ -83,11 +80,13 @@ export const insertInvoiceItem = async (
     rate_type,
     tax_rate
   })
+  
   const now = new Date().toISOString();
 
   // 2. Generate Insert Item Object
   const invoiceItem: InvoiceItem = {
     ...invoiceItemData,
+    rate: toPaise(invoiceItemData.rate),
 
     // System Generated Fields
     id: Crypto.randomUUID(),
@@ -102,26 +101,52 @@ export const insertInvoiceItem = async (
     amount: amount,
     amount_excluding_tax: amountExcludingTax,
     discount_amount: itemDiscountAmount,
-
-    rate: toPaise(invoiceItemData.rate),
   };
 
-  // 3. Validate Insert Invoice Item Object
+  // Validate Insert Invoice Item Object
   const errors = validateInvoiceItem(invoiceItem);
-  console.log(errors)
 
   if (Object.keys(errors).length > 0) {
     return {
       success: false,
       error: {
         code: "VALIDATION_ERROR",
-        message: "Invalid invoice item.",
+        message: "Invalid invoice item details.",
         fields: errors,
       },
     };
   }
 
-  // 4. DB operation - Insert Invoice Item & Invoice Item Tax (when invoice type is taxable)
+  // 4. Prepare tax data
+  let insertTaxData: Partial<InvoiceItemTax> = {};
+
+  if(invoiceType === 'taxable') {
+    insertTaxData = {
+      invoice_item_id: invoiceItem.id,
+      hsn_sac_code: hsn_sac_code,
+      rate_type: rate_type,
+      tax_rate: tax_rate,
+      created_at: now,
+      updated_at: now,
+      is_synced: false
+    };
+
+    // Validate tax data
+    const taxErrors = validateInvoiceItemTax(insertTaxData);
+
+    if (Object.keys(taxErrors).length > 0) {
+      return {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid invoice item tax details.',
+          fields: taxErrors,
+        },
+      };
+    }
+  }
+
+  // 5. DB operation - Insert Invoice Item & Invoice Item Tax (when invoice type is taxable)
   const columns = Object.keys(invoiceItem);
   const values = Object.values(invoiceItem);
 
@@ -129,13 +154,27 @@ export const insertInvoiceItem = async (
 
   try {
     const db = await getDB();
-    await db.runAsync(
-      `
-      INSERT INTO invoice_items (${columns.join(", ")})
-      VALUES (${placeholders})
-      `,
-      values
-    )
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      await txn.runAsync(
+        `
+        INSERT INTO invoice_items (${columns.join(", ")})
+        VALUES (${placeholders})
+        `,
+        values
+      )
+
+      if (invoiceType === 'taxable') {
+        const columns = Object.keys(insertTaxData);
+        const values = Object.values(insertTaxData);
+        const placeholders = values.map(() => '?').join(', ');
+        
+        await txn.runAsync(
+          `INSERT INTO invoice_item_taxes (${columns.join(', ')})
+          VALUES (${placeholders})`,
+          values
+        );
+      }
+    })
 
     return {
       success: true, 

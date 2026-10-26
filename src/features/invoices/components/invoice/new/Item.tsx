@@ -13,7 +13,7 @@ import modalStyle from "@/styles/modalStyles";
 import { confirmDiscard } from "@/utils/alerts";
 import { Feather } from "@expo/vector-icons";
 import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
-import { INVOICE_ITEM_DISCOUNT_FIELDS, INVOICE_ITEM_FORM_FIELDS, INVOICE_ITEM_TAX_FORM_FIELDS } from "../../../constants/form-fields/item";
+import { INVOICE_ITEM_DISCOUNT_FIELDS, INVOICE_ITEM_FORM_FIELDS, INVOICE_ITEM_GUIDELINES, INVOICE_ITEM_TAX_FORM_FIELDS } from "../../../constants/form-fields/item";
 import { INITIAL_INVOICE_ITEM_STATE } from "../../../constants/initial-states/invoice-item";
 import IconBtn from "@/components/IconBtn";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
@@ -50,6 +50,7 @@ export default function InvoiceItemComponent({
       Alert.alert("Delete failed", "Invoice Item ID is missing.");
       return;
     }
+    console.log('data', data)
 
     const {
       hsn_sac_code,
@@ -60,7 +61,7 @@ export default function InvoiceItemComponent({
 
 
 
-    const res = await insertInvoiceItem(invoice_id, invoice_type, data);
+    const res = await insertInvoiceItem(invoice_id, invoice_type, itemData, data);
     if (!res.success) {
       // if (res.error.code === "VALIDATION_ERROR") {
       //   setErrors(res.error.fields ?? {});
@@ -156,16 +157,7 @@ export default function InvoiceItemComponent({
                   renderFooter={renderFooter}
                 />
                 <FormGuidelines
-                  points={[
-                    "Quantity must be a whole number or a decimal number (e.g., 5 or 5.25).",
-                    "Quantity can be maximum of 999999.99.",
-                    "Quantity must be a whole number or a decimal number (e.g., 5 or 5.25).",
-                    "Quantity can be maximum of 999999.99.",
-                    "Quantity must be a whole number or a decimal number (e.g., 5 or 5.25).",
-                    "Quantity can be maximum of 999999.99.",
-                    "Quantity must be a whole number or a decimal number (e.g., 5 or 5.25).",
-                    "Quantity can be maximum of 999999.99.ff",
-                  ]}
+                  points={INVOICE_ITEM_GUIDELINES}
                 />
               </View>
             </ScrollView>
