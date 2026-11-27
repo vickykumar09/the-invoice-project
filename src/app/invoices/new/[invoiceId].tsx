@@ -1,5 +1,16 @@
+import { useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+
+// Expo
+import { Feather, FontAwesome } from "@expo/vector-icons";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+
+// Components
+import IconBtn from "@/components/IconBtn";
 import TextLink from "@/components/ui/TextLink";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
+
 import { blue, gray, red, rose } from "@/constants/color-palettes";
 import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
 import InvoiceInfo from "@/features/invoices/components/invoice/view-only/Info";
@@ -22,15 +33,10 @@ import { calculateInvoiceSummary } from "@/features/invoices/utils/calculators/i
 import { mapInvoice } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
 import { confirmDelete, showError, showSuccess } from "@/utils/alerts";
-import { Feather, FontAwesome } from "@expo/vector-icons";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import InvoiceShipping from "@/features/invoices/components/invoice/new/Shipping";
 import InvoiceBilling from "@/features/invoices/components/invoice/new/Billing";
-import IconBtn from "@/components/IconBtn";
 import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
+import InvoiceOrder from "@/features/invoices/components/invoice/view-only/Order";
 
 // Check Invoice Id existence
 // Check Invoice Status === 'draft'

@@ -64,40 +64,40 @@ export const INVOICE_INFO_FIELDS: FormField<InvoiceInfoProps & InvoiceDetailsPro
       required: true,
     },
   },
-  {
-    key: "order_id",
-    label: "Order Id",
+  // {
+  //   key: "order_id",
+  //   label: "Order Id",
 
-    type: "TextInput",
-    props: {
-      placeholder: "100",
-      keyboardType: "numeric",
-    },
+  //   type: "TextInput",
+  //   props: {
+  //     placeholder: "100",
+  //     keyboardType: "numeric",
+  //   },
 
-    constraints: {
-      type: "string",
-      required: false,
-      minLength: 1,
-      maxLength: 8,
-      minValue: 0.01,
-      maxValue: 99999.99,
-    },
-  },
-  {
-    key: "order_date",
-    label: "Order Date",
+  //   constraints: {
+  //     type: "string",
+  //     required: false,
+  //     minLength: 1,
+  //     maxLength: 8,
+  //     minValue: 0.01,
+  //     maxValue: 99999.99,
+  //   },
+  // },
+  // {
+  //   key: "order_date",
+  //   label: "Order Date",
 
-    type: "DatePicker",
-    props: {
-      minimumDate: new Date(2000, 0, 1),
-      maximumDate: new Date(),
-    },
+  //   type: "DatePicker",
+  //   props: {
+  //     minimumDate: new Date(2000, 0, 1),
+  //     maximumDate: new Date(),
+  //   },
 
-    constraints: {
-      type: "string",
-      required: false,
-    },
-  },
+  //   constraints: {
+  //     type: "string",
+  //     required: false,
+  //   },
+  // },
 ] as const;
 
 export const INVOICE_INFO_GUIDELINES = [

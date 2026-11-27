@@ -1,10 +1,13 @@
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+// Expo
+import { useRouter } from "expo-router";
+
 import { gray, green } from "@/constants/color-palettes";
 import globalStyles from "@/styles/globalStyles";
 import { formatDateString, getSmartTimestamp } from "@/utils/date-time/format";
 import { formatCurrency } from "@/utils/money/format";
-import { useRouter } from "expo-router";
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
 import { INVOICE_TYPE_DETAILS } from "../../constants/invoice-types";
 
 export const InvoiceRow = React.memo(function InvoiceRow({

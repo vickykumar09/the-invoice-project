@@ -26,9 +26,7 @@ export const INVOICE_SCHEMA = `
     place_of_supply TEXT NOT NULL,
     sales_channel TEXT NOT NULL,
     handled_by TEXT NOT NULL,
-    order_id TEXT,
-    order_date TEXT,
-
+    
     subtotal INTEGER NOT NULL DEFAULT 0,
     item_discounts_total INTEGER NOT NULL DEFAULT 0,
 

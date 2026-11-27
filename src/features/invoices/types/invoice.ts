@@ -80,6 +80,12 @@ export type InvoiceTax = {
 
 
 // ------ Derived Types ------ //
+export type InvoiceOrderProps = {
+  order_id: string,
+  order_datetime: string,
+  order_status: string
+}
+
 export type InvoiceInfoProps = Pick<
   Invoice,
   | 'invoice_number'

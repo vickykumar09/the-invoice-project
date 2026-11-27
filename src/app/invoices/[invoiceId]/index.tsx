@@ -1,6 +1,18 @@
+import { useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+
+// Expo
+import * as Haptics from "expo-haptics";
+import { Feather, FontAwesome5 } from "@expo/vector-icons";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+
+// Components
 import IconBtn from "@/components/IconBtn";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import TextLink from "@/components/ui/TextLink";
+
+// Constants
 import { blue, gray, orange, red, rose } from "@/constants/color-palettes";
 import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
 import InvoiceFeedback from "@/features/invoices/components/invoice/Feedback";
@@ -20,12 +32,6 @@ import { Invoice } from "@/features/invoices/types/invoice";
 import { InvoiceItem } from "@/features/invoices/types/item";
 import { mapInvoice, mapInvoiceToSummary } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
-import { Feather, FontAwesome5, } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
 
 export default function InvoiceScreen() {
@@ -92,6 +98,11 @@ export default function InvoiceScreen() {
       path: "refunds",
     },
   ];
+
+  // Handle Cancel Invoice
+  const handleCancelInvoice = () => {
+    return
+  }
   
 
   return (
@@ -121,9 +132,9 @@ export default function InvoiceScreen() {
 
             {/* Invoice Customer */}
             <View style={styles.container}>
-               <InvoiceCustomer
-                  data={customer}
-                />
+              <InvoiceCustomer
+                data={customer}
+              />
             </View>
 
             {/* Invoice Items */}
@@ -230,7 +241,7 @@ export default function InvoiceScreen() {
             </View>
 
             {/* Invoice Internal Note */}
-            <View style={[styles.section_two, { paddingHorizontal: 28}]}>
+            <View style={[styles.section_two, { paddingHorizontal: 28 }]}>
               <InvoiceInternalNote
                 internal_note={invoice.internal_note}
               />
@@ -250,9 +261,11 @@ export default function InvoiceScreen() {
               />
             </View>
 
-            {/* Invoice PDF Actions - Share Invoice & Download Invoice*/}
+            {/* Invoice PDF Actions - Share Invoice & Download Invoice */}
             <View style={styles.section_two}>
-              <InvoicePDFActions invoiceId={invoiceId}/>
+              <InvoicePDFActions
+                invoiceId={invoiceId}
+              />
             </View>
 
             {/* Cancel Invoice */}
@@ -264,15 +277,7 @@ export default function InvoiceScreen() {
                   btnLabel="Cancel Invoice"
                   rippleColor={red[1]}
                   color={red[7]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push({
-                      pathname: "/invoices/[invoiceId]/history",
-                      params: {
-                        invoiceId: invoiceId as string,
-                      },
-                    });
-                  }}
+                  onPress={handleCancelInvoice}
                 />
               </View>
             }

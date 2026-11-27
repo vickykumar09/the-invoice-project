@@ -6,6 +6,7 @@ import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { useEffect, useState } from 'react';
 import { generateInvoicePdf } from '../../utils/generators/generateInvoicePdf';
+import TextLink from '@/components/ui/TextLink';
 
 export default function InvoicePDFActions({
   invoiceId
@@ -39,13 +40,9 @@ export default function InvoicePDFActions({
   };
   
   return (
-    <View style={globalStyles.flex_items_center_spaced_between}>
-      <ActionBtn
-        variant="filled"
-        iconName="share"
-        btnLabel="Share Invoice"
-        rippleColor={rose[1]}
-        color={rose[7]}
+    <View style={{gap: 20, alignItems: 'center'}}>
+      <TextLink
+        text='Share invoice'
         onPress={handleShare}
       />
       <ActionBtn

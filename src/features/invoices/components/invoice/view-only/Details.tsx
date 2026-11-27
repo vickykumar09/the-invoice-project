@@ -14,8 +14,6 @@ export default function InvoiceDetails({
     place_of_supply,
     sales_channel,
     handled_by,
-    order_id,
-    order_date,
   } = data;
 
   const details = [
@@ -34,15 +32,7 @@ export default function InvoiceDetails({
     {
       title: "Handled By",
       value: handled_by,
-    },
-    {
-      title: "Order No.",
-      value: order_id,
-    },
-    {
-      title: "Order Date",
-      value: order_date && formatDateString(order_date),
-    },
+    }
   ];
 
   return (
