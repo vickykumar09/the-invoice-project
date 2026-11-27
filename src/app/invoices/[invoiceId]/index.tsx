@@ -66,24 +66,30 @@ export default function InvoiceScreen() {
   const { info, details, meta } = mapInvoice(invoice)
   const summary = mapInvoiceToSummary(invoice);
 
-  const sections = [
+  const transactions = [
     {
-      icon: "repeat",
-      title: "Transactions",
-      subtitle: "Payments, Credit Notes, Debit Notes, Refunds",
-      path: "transactions",
+      icon: "rupee-sign",
+      title: "Payments",
+      subtitle: "Review and record payments",
+      path: "payments",
     },
     {
-      icon: "truck",
-      title: "Dispatch Details",
-      subtitle: "Track dispatch status and delivery details",
-      path: "dispatch",
+      icon: "file-plus",
+      title: "Debit Notes",
+      subtitle: "Issue and manage debits",
+      path: "debit-notes",
     },
     {
-      icon: "list",
-      title: "History",
-      subtitle: "Track changes and updates to this invoice",
-      path: "history",
+      icon: "file-minus",
+      title: "Credit Notes",
+      subtitle: "Issue and manage credits",
+      path: "credit-notes",
+    },
+    {
+      icon: "undo",
+      title: "Refunds",
+      subtitle: "Process and issue refunds",
+      path: "refunds",
     },
   ];
   
@@ -173,12 +179,12 @@ export default function InvoiceScreen() {
               <Text style={{textAlign: 'center', color: rose[6]}}>This is the invoice now below are the invoice actions</Text>
             </View>
 
-            {/* Invoice Transactions, Invoice Dispatch Details, Invoice History */}
-            <View style={styles.container}>
-              {sections.map((each) => {
+            {/* Invoice Transactions */}
+            <View style={[styles.container, {gap: 20}]}>
+              {transactions.map((each) => {
                 const { icon, title, subtitle, path } = each;
                 return (
-                  <View key={each.title} style={[globalStyles.flex_items_center_spaced_between, { paddingVertical: 14 }]}>
+                  <View key={each.title} style={globalStyles.flex_items_center_spaced_between}>
                     <View style={globalStyles.flex_items_center}>
                       <View style={globalStyles.iconWrapper}>
                         {["rupee-sign", "undo"].includes(icon) ? (
@@ -195,7 +201,7 @@ export default function InvoiceScreen() {
                         <Text style={{ fontSize: 16, fontWeight: 600 }}>
                           {title}
                         </Text>
-                        <Text style={{ color: gray[6], flexShrink: 1, flex: 1 }} numberOfLines={1} ellipsizeMode="tail">{subtitle}</Text>
+                        <Text style={{ color: gray[5] }}>{subtitle}</Text>
                       </View>
                     </View>
                     <IconBtn
@@ -203,7 +209,7 @@ export default function InvoiceScreen() {
                       name="chevron-right"
                       onPress={() => {
                         router.push({
-                          pathname: `/invoices/[invoiceId]/${path}`,
+                          pathname: `/invoices/[invoiceId]/transactions/${path}`,
                           params: {
                             invoiceId: invoiceId as string,
                           },

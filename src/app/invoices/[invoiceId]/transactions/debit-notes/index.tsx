@@ -49,7 +49,7 @@ export default function InvoiceDebitNotesScreen() {
           color={green[7]}
           onPress={() => {
             router.push({
-              pathname: "/invoices/[invoiceId]/debit-notes/[debitNoteId]",
+              pathname: "/invoices/[invoiceId]/transactions/debit-notes/new",
               params: {
                 invoiceId: invoiceId as string,
                 debitNoteId: "8080",

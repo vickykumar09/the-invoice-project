@@ -121,6 +121,14 @@ export const INVOICE_CUSTOMER_SCHEMA = `
   );
 `;
 
+/**
+ * My final recommendation:
+ *  - Catalog item    Invoice	Tax invoice	Bill of supply
+ *  - Taxable item	  Allow   Allow	      Restrict
+ *  - Exempt item	    Allow   Allow	      Allow
+ *  - No tax details	Allow	  Allow, require classification	Allow, require classification
+ */
+
 export const INVOICE_ITEM_SCHEMA = `
   CREATE TABLE IF NOT EXISTS invoice_items (
     id TEXT PRIMARY KEY,

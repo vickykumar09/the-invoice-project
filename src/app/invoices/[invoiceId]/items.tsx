@@ -42,7 +42,7 @@ export default function InvoiceItemsScreen() {
         edges={["bottom", "left", "right"]}
         style={globalStyles.safeAreaView}
       >
-        <View style={{ flex: 1, gap: 20 }}>
+        <View style={{ flex: 1 }}>
           <InvoiceHero />
           <InvoiceItems
             items={invoiceItems}

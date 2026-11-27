@@ -2,7 +2,7 @@ import FormGuidelines from "@/components/common/FormGuidelines";
 import PageMessage from "@/components/common/PageMessage";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { gray, rose } from "@/constants/color-palettes";
-import { ITEM_FORM_FIELDS, ITEM_TAX_FORM_FIELDS } from "@/features/catalog/constants/form-fields/item";
+import { ITEM_DISCOUNT_FIELDS, ITEM_FORM_FIELDS, ITEM_TAX_FORM_FIELDS } from "@/features/catalog/constants/form-fields/item";
 
 import { INITIAL_ITEM_STATE } from "@/features/catalog/constants/initial-states/item";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";
@@ -10,12 +10,7 @@ import { createCatalogItem } from "@/features/catalog/services/sqlite";
 import { ItemForm } from "@/features/catalog/types";
 import { toItemInsert } from "@/features/catalog/utils/mappers";
 import Form from "@/form/Form";
-import {
-  FormController,
-  FormErrors,
-  FormSection,
-  FormValues,
-} from "@/form/types";
+import { FormController, FormErrors, FormSection, FormValues } from "@/form/types";
 import { validateForm } from "@/form/validators/form";
 import globalStyles from "@/styles/globalStyles";
 import { showSuccess } from "@/utils/alerts";
@@ -44,7 +39,7 @@ export default function NewCatalogItemScreen() {
     const formErrors = validateForm<ItemForm>(data, ITEM_FIELDS);
     if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
-      return;
+      return; 
     }
 
     // 2. Convert form values to database insert values
@@ -117,19 +112,17 @@ export default function NewCatalogItemScreen() {
             />
 
             {/* Form Guidelines */}
-            <View style={styles.section}>
-              <FormGuidelines
-                points={[
-                  "Select the type that best describes your item.",
-                  "Enter a clear name for the item, using 2-120 characters.",
-                  "Add a short description of the item, using up to 500 characters.",
-                  "Select the unit used to measure this item.",
-                  "Select the rate type only if you know it. Otherwise, leave the field unselected.",
-                  "Select the tax rate if you know it. Otherwise, leave the field unselected.",
-                  "Select the cess type if you know it. Otherwise, leave it unselected.",
-                ]}
-              />
-            </View>
+            <FormGuidelines
+              points={[
+                "Select the type that best describes your item.",
+                "Enter a clear name for the item, using 2-120 characters.",
+                "Add a short description of the item, using up to 500 characters.",
+                "Select the unit used to measure this item.",
+                "Select the rate type only if you know it. Otherwise, leave the field unselected.",
+                "Select the tax rate if you know it. Otherwise, leave the field unselected.",
+                "Select the cess type if you know it. Otherwise, leave it unselected.",
+              ]}
+            />
           </View>
         </ScrollView>
       </SafeAreaView>

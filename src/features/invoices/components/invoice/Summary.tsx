@@ -100,6 +100,34 @@ export default function InvoiceSummaryComponent({
         </Text>
       </View>
 
+      {/* Debit Note */}
+      <View style={globalStyles.flex_items_center_spaced_between}>
+        <Text style={styles.titleTxt}>Debit Note</Text>
+        <Text style={styles.valueTxt}>
+          {formatCurrency(fromPaise(summary.paid_total))}
+        </Text>
+      </View>
+
+      {/* Credit Note */}
+      <View style={globalStyles.flex_items_center_spaced_between}>
+        <Text style={styles.titleTxt}>Credit Note</Text>
+        <Text style={styles.valueTxt}>
+          - {formatCurrency(fromPaise(summary.paid_total))}
+        </Text>
+      </View>
+
+      {/* Grand Total */}
+      <View style={[
+          globalStyles.flex_items_center_spaced_between,
+          { borderTopWidth: 1, borderBottomWidth: 1, borderStyle: "dotted", paddingVertical: 8 },
+        ]}
+      >
+        <Text style={{ fontSize: 16, fontWeight: 600, color: gray[9] }}>Adjusted Grand Total</Text>
+        <Text style={{ fontSize: 16, fontWeight: 600 }}>
+          {formatCurrency(fromPaise(grand_total))}
+        </Text>
+      </View>
+
       {/* Paid Total */}
       <View style={globalStyles.flex_items_center_spaced_between}>
         <Text style={styles.titleTxt}>Paid Total</Text>

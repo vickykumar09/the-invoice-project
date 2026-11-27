@@ -1,6 +1,5 @@
 import { FormField } from "@/form/types";
 import { ItemForm } from "../../types";
-import { NewInvoiceItem } from "@/features/invoices/types/item";
 
 export const ITEM_FORM_FIELDS: FormField<ItemForm>[] = [
   {
@@ -96,26 +95,7 @@ export const ITEM_FORM_FIELDS: FormField<ItemForm>[] = [
 
       return null;
     },
-  },
-  {
-    key: 'rate_type',
-    label: 'Rate Type',
-
-    type: 'Selector',
-    props: {
-      options: [
-        { id: 1, label: 'Inclusive', value: 'inclusive' },
-        { id: 2, label: 'Exclusive', value: 'exclusive' },
-      ],
-      clearable: true
-    },
-    
-    constraints: {
-      type: 'string',
-      required: false,
-      allowedValues: ['', 'inclusive', 'exclusive']
-    }
-  },
+  }
 ] as const;
 
 // Item Discount Fields
@@ -127,7 +107,8 @@ export const ITEM_DISCOUNT_FIELDS: FormField<NewInvoiceItem>[] = [
     type: 'Selector',
     props: {
       options: [
-        { id: 1, label: 'Percentage', value: 'percentage' },
+        { id: 1, label: 'None', value: 'none' },
+        { id: 2, label: 'Percentage', value: 'percentage' },
         { id: 2, label: 'Fixed', value: 'fixed' },
       ]
     },
@@ -177,6 +158,25 @@ export const ITEM_TAX_FORM_FIELDS: FormField<ItemForm>[] = [
     }
   },
   {
+    key: 'rate_type',
+    label: 'Rate Type',
+
+    type: 'Selector',
+    props: {
+      options: [
+        { id: 1, label: 'Inclusive', value: 'inclusive' },
+        { id: 2, label: 'Exclusive', value: 'exclusive' },
+      ],
+      clearable: true
+    },
+    
+    constraints: {
+      type: 'string',
+      required: true,
+      allowedValues: ['inclusive', 'exclusive']
+    }
+  },
+  {
     key: 'tax_rate',
     label: 'Tax Rate',
 
@@ -187,42 +187,8 @@ export const ITEM_TAX_FORM_FIELDS: FormField<ItemForm>[] = [
 
     constraints: {
       type: 'string',
-      required: false
+      required: true
     }
-  },
-  {
-    key: 'cess_type',
-    label: 'Cess Type',
-
-    type: 'Selector',
-    props: {
-      options: [
-        { id: 1, label: 'Percentage', value: 'percentage' },
-        { id: 2, label: 'Fixed', value: 'fixed' }
-      ],
-      clearable: true
-    },
-
-    constraints: {
-      type: 'string',
-      required: false,
-      allowedValues: ['', 'percentage', 'fixed']
-    }
-  },
-  {
-    key: 'cess_value',
-    label: 'Cess Value',
-
-    type: 'TextInput',
-    props: {
-      placeholder: 'Enter cess value',
-      keyboardType: 'numeric'
-    },
-
-    constraints: {
-      type: 'string',
-      required: false
-    },
   }
 ]
 

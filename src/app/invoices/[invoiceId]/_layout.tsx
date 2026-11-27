@@ -26,7 +26,6 @@ export default function InvoiceLayout() {
     <InvoiceContext.Provider value={{ invoice, setInvoice }}>
       <Stack
         screenOptions={{
-          animation: "none",
           headerTitleAlign: "left",
           headerTitleStyle: globalStyles.headerTitleTwo,
           headerStyle: { backgroundColor: rose[2] },
@@ -43,20 +42,6 @@ export default function InvoiceLayout() {
           name="items"
           options={{
             headerTitle: `Invoice Items`,
-          }}
-        />
-
-        <Stack.Screen
-          name="dispatch"
-          options={{
-            headerTitle: "Dispatch",
-          }}
-        />
-
-        <Stack.Screen
-          name="history"
-          options={{
-            headerTitle: "History",
           }}
         />
         

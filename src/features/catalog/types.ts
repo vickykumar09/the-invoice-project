@@ -18,16 +18,13 @@ export type Item = {
   // image_local_uri: string | null;
   // image_remote_path: string | null;
   // bar_code: string | null;
-  // item_code: string | null;
+  // item_code: string | null; - Internal Identification Code
   
   type: ItemType;
   name: string;
   description: string | null;
   measure_unit_id: number;
   rate: number;
-
-  discount_type: ValueType;
-  discount_value: number;
   
   is_active: boolean;
   created_at: string;
@@ -88,7 +85,6 @@ export type ViewItem = Item & {
   measure_unit_name: string;
   measure_unit_symbol: string;
 };
-
 
 export type ItemCounts = {
   productCount: number;

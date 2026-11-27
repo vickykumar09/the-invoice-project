@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   headerTxt: {
     fontFamily: "RajdhaniSemiBold",
     fontSize: 19,
-    color: gray[5],
+    color: rose[9],
   },
   labelContainer: {
     flexDirection: "row",

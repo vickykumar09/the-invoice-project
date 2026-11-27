@@ -259,7 +259,7 @@ export default function InvoiceIssueScreen() {
                   <ActionBtn
                     variant="filled"
                     iconName="file-plus"
-                    btnLabel="Issue Invoice"
+                    btnLabel="Issue"
                     rippleColor={blue[1]}
                     color={blue[7]}
                     onPress={handleIssueInvoice}
@@ -283,8 +283,8 @@ export default function InvoiceIssueScreen() {
                   <ActionBtn
                     variant="filled"
                     size="medium"
-                    iconName="file-plus"
-                    btnLabel="Delete Invoice"
+                    iconName="trash"
+                    btnLabel="Delete"
                     rippleColor={red[1]}
                     color={red[7]}
                     onPress={handleInvoiceDelete}
