@@ -90,11 +90,9 @@ export default function ItemScreen() {
     measure_unit_name,
     measure_unit_symbol,
     rate,
-    rate_type,
     hsn_sac_code,
+    rate_type,
     tax_rate,
-    cess_type,
-    cess_value,
     is_active,
     created_at,
     updated_at,
@@ -103,24 +101,35 @@ export default function ItemScreen() {
 
   const pageSections = [
     {
-      key: "identification",
-      title: "Identification",
-      section: [
-        { title: "Bar Code", value: bar_code ? bar_code : "—" },
-        { title: "Internal Code", value: item_code ? item_code : "—" },
-      ],
-    },
-    {
       key: "tax-details",
       title: "Tax Details",
       section: [
-        { title: "HSN / SAC Code", value: hsn_sac_code ? hsn_sac_code : "—" },
+        { 
+          title: "HSN / SAC Code",
+          value: hsn_sac_code ? hsn_sac_code : "—"
+        },
+        {
+          title: "Rate Type",
+          value: "Inclusive of all taxes"
+        },
         {
           title: "Tax Rate",
           value: tax_rate ? `${tax_rate} %` : "Not Specified",
-        }, // Only show when tax type is taxable
-        { title: "CESS Type", value: cess_type || "Not Specified" },
-        { title: "CESS Value", value: cess_value || "—" }, // only show  when cess type is not null
+        }
+      ],
+    },
+    {
+      key: "identification",
+      title: "Identification",
+      section: [
+        { 
+          title: "Bar Code",
+          value: bar_code ? bar_code : "—" 
+        },
+        { 
+          title: "Internal Code",
+          value: item_code ? item_code : "—"
+        },
       ],
     },
     {

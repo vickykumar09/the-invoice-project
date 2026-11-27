@@ -31,7 +31,6 @@ export const ITEM_SCHEMA = `
     name TEXT NOT NULL,
     description TEXT,
     measure_unit_id INTEGER NOT NULL,
-
     rate INTEGER NOT NULL
       CHECK (rate >= 1 AND rate <= 1000000000),
       

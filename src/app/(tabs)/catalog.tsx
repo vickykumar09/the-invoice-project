@@ -1,28 +1,27 @@
+import { useCallback, useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
+
+// Expo
+import { useRouter } from "expo-router";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+
+// Components
 import ItemSeparator from "@/components/flatlist/ItemSeparator";
 import ListEmpty from "@/components/flatlist/ListEmpty";
 import ListFooter from "@/components/flatlist/ListFooter";
 import TabHeader from "@/components/headers/TabHeader";
 import SearchModal from "@/components/SearchModal";
-import { amber, gray, purple } from "@/constants/color-palettes";
 import ItemRow from "@/features/catalog/components/ItemRow";
-import {
-  getCatalogItemCounts,
-  getCatalogItems,
-} from "@/features/catalog/services/sqlite";
+
+// Constants
+import { amber, gray, purple } from "@/constants/color-palettes";
+
+// Hooks, Libs & Utils
 import { ItemCounts, ItemRowData } from "@/features/catalog/types";
+import { getCatalogItemCounts, getCatalogItems } from "@/features/catalog/services/sqlite";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CatalogScreen() {
   const router = useRouter();

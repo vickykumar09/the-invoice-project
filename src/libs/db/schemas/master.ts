@@ -28,6 +28,9 @@ export const MEASURE_UNIT_SCHEMA = `
   );
 `;
 
+/**
+ * List of states with their gst codes
+ */
 export const PLACE_OF_SUPPLY_SCHEMA = `
   CREATE TABLE IF NOT EXISTS places_of_supply (
     id TEXT PRIMARY KEY,
@@ -49,6 +52,9 @@ export const PLACE_OF_SUPPLY_SCHEMA = `
   );
 `;
 
+/**
+ * Tax Rate table pre built
+ */
 export const TAX_RATE_SCHEMA = `
   CREATE TABLE IF NOT EXISTS tax_rates (
     id INTEGER PRIMARY KEY,
@@ -79,6 +85,9 @@ export const TAX_RATE_SCHEMA = `
   );
 `;
 
+/**
+ * Payment Methods to be used.
+ */
 export const PAYMENT_METHOD_SCHEMA = `
   CREATE TABLE IF NOT EXISTS payment_methods (
     id TEXT PRIMARY KEY,
@@ -96,6 +105,9 @@ export const PAYMENT_METHOD_SCHEMA = `
   );
 `;
 
+/**
+ * Categories table used to categorise different items.
+ */
 export const CATEGORY_SCHEMA = `
   CREATE TABLE IF NOT EXISTS categories (
     id TEXT PRIMARY KEY,
