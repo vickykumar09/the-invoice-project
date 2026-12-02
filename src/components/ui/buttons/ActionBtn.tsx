@@ -74,8 +74,8 @@ const variantStyles = {
   },
   outlined: {
     borderWidth: 1.5,
-    paddingHorizontal: 24,
-    paddingVertical: 12
+    paddingHorizontal: 0,
+    paddingVertical: 0
   },
   filled: {
     borderWidth: 0,

@@ -25,7 +25,7 @@ import { useConfirmBack } from "@/hooks/useConfirmBack";
 
 import FormGuidelines from "@/components/common/FormGuidelines";
 import { INVOICE_INFO_FIELDS, INVOICE_INFO_GUIDELINES } from "@/features/invoices/constants/form-fields/info";
-import { InvoiceDetailsProps, InvoiceInfoProps, InvoiceType } from "@/features/invoices/types/invoice";
+import { InvoiceType, NewInvoice } from "@/features/invoices/types/invoice";
 import Form from "@/form/Form";
 import { validateForm } from "@/form/validators/form";
 import globalStyles from "@/styles/globalStyles";
@@ -39,16 +39,17 @@ export default function NewInvoiceScreen() {
 
   // Handle Invoice Creation
   const handleCreateInvoice = async (
-    data: FormValues<InvoiceInfoProps>,
+    data: FormValues<NewInvoice>,
     setErrors: React.Dispatch<
-      React.SetStateAction<FormErrors<InvoiceInfoProps>>
+      React.SetStateAction<FormErrors<NewInvoice>>
     >,
   ) => {
     // 1. Validate form values
-    const formErrors = validateForm<InvoiceInfoProps>(
+    const formErrors = validateForm<NewInvoice>(
       data,
       INVOICE_INFO_FIELDS,
     );
+    
     if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
       return;
@@ -82,7 +83,7 @@ export default function NewInvoiceScreen() {
   const renderFooter = ({
     data,
     setErrors,
-  }: FormController<InvoiceInfoProps>) => {
+  }: FormController<NewInvoice>) => {
     return (
       <View style={styles.footerContainer}>
         <ActionBtn
@@ -124,7 +125,7 @@ export default function NewInvoiceScreen() {
             />
 
             {/* Form */}
-            <Form<InvoiceInfoProps & InvoiceDetailsProps>
+            <Form<NewInvoice>
               sections={[{ fields: INVOICE_INFO_FIELDS }]}
               initialData={INITIAL_INVOICE_STATE}
               fieldRenderer={invoiceFormRenderer}

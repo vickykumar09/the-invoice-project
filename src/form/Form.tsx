@@ -1,11 +1,10 @@
-import { gray, red, rose } from "@/constants/color-palettes";
-import { useMasterData } from "@/contexts/MasterDataContext";
-import { useForm } from "@/form/useForm";
-import globalStyles from "@/styles/globalStyles";
-import inputStyles from "@/styles/inputStyles";
-import { FontAwesome } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+
+// Expo
+import { FontAwesome } from "@expo/vector-icons";
+
+// Components
 import AppCamera from "./components/AppCamera";
 import AppSlider from "./components/AppSlider";
 import AppSwitch from "./components/AppSwitch";
@@ -14,8 +13,15 @@ import Picker from "./components/Picker";
 import Selector from "./components/Selector";
 import StepPicker from "./components/StepPicker";
 import TimePicker from "./components/TimePicker";
-import { FocusedField, FormProps } from "./types";
 import TabSelector from "./components/TabSelector";
+
+// Hooks, Constants & Contexts
+import { useForm } from "@/form/useForm";
+import { gray, red, rose } from "@/constants/color-palettes";
+import { useMasterData } from "@/contexts/MasterDataContext";
+import globalStyles from "@/styles/globalStyles";
+import inputStyles from "@/styles/inputStyles";
+import { FocusedField, FormProps } from "./types";
 
 export default function Form<T extends object>({
   sections,

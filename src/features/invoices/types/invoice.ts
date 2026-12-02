@@ -34,12 +34,10 @@ export type Invoice = {
   invoice_date: string;
   status: InvoiceStatus;
   payment_status: InvoicePaymentStatus;
-  
+
   place_of_supply: string;
   sales_channel: string;
   handled_by: string;
-  order_id: string | null;
-  order_date: string | null;
 
   subtotal: number;
   item_discounts_total: number;
@@ -80,12 +78,6 @@ export type InvoiceTax = {
 
 
 // ------ Derived Types ------ //
-export type InvoiceOrderProps = {
-  order_id: string,
-  order_datetime: string,
-  order_status: string
-}
-
 export type InvoiceInfoProps = Pick<
   Invoice,
   | 'invoice_number'
@@ -100,8 +92,6 @@ export type InvoiceDetailsProps = Pick<
   | 'place_of_supply'
   | 'sales_channel'
   | 'handled_by'
-  | 'order_id'
-  | 'order_date'
 >;
 
 export type InvoiceDiscountProps = Pick<
@@ -143,3 +133,5 @@ export type InvoiceSummary = Pick<
   | 'igst_total'
   | 'cess_total'
 >
+
+export type NewInvoice = InvoiceInfoProps & InvoiceDetailsProps

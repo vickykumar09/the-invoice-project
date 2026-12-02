@@ -33,10 +33,7 @@ import { calculateInvoiceSummary } from "@/features/invoices/utils/calculators/i
 import { mapInvoice } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
 import { confirmDelete, showError, showSuccess } from "@/utils/alerts";
-import InvoiceShipping from "@/features/invoices/components/invoice/new/Shipping";
-import InvoiceBilling from "@/features/invoices/components/invoice/new/Billing";
 import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
-import InvoiceOrder from "@/features/invoices/components/invoice/view-only/Order";
 
 // Check Invoice Id existence
 // Check Invoice Status === 'draft'
@@ -146,7 +143,7 @@ export default function InvoiceIssueScreen() {
   };
 
   // Handle deleting an invoice when in draft stage
-  const handleInvoiceDelete = () => {
+  const handleDeleteInvoice = () => {
     const deleteFn = async () => {
       if (!invoiceId) {
         Alert.alert("Delete failed!", "Invoice ID is missing. Please try again.");
@@ -170,6 +167,11 @@ export default function InvoiceIssueScreen() {
 
     confirmDelete("Invoice", deleteFn);
   };
+
+  const handleShareInvoice = async() => {
+    console.log('sharing invoice');
+    return;
+  } 
 
   const formData = customer
     ? (({ invoice_id, created_at, updated_at, bill_to_state, ship_to_state, ...data }) => data)(customer)
@@ -293,7 +295,7 @@ export default function InvoiceIssueScreen() {
                     btnLabel="Delete"
                     rippleColor={red[1]}
                     color={red[7]}
-                    onPress={handleInvoiceDelete}
+                    onPress={handleDeleteInvoice}
                   />
                   <ActionBtn
                     variant="filled"
@@ -302,7 +304,7 @@ export default function InvoiceIssueScreen() {
                     btnLabel="Share as PDF"
                     rippleColor={blue[1]}
                     color={blue[7]}
-                    onPress={handleIssueInvoice}
+                    onPress={handleShareInvoice}
                   />
                 </View>
               </View>

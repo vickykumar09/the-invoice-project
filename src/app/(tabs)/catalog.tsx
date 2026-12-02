@@ -22,11 +22,34 @@ import { ItemCounts, ItemRowData } from "@/features/catalog/types";
 import { getCatalogItemCounts, getCatalogItems } from "@/features/catalog/services/sqlite";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
+import { InvoiceStatus } from "@/features/invoices/types/invoice";
+import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
 
 export default function CatalogScreen() {
   const router = useRouter();
   const [openSearch, setOpenSearch] = useState<boolean>(false);
 
+  const [type, setType] = useState("all");
+  const [availability, setAvailability] = useState("all");
+  const [tax, setTax] = useState("all");
+
+  const catalogFilters: FilterOption[] = [
+    { label: "All", value: "all" },
+    { label: "Products", value: "products" },
+    { label: "Services", value: "services" },
+  ];
+
+  const availabilityFilters = [
+    { label: "Active", value: "active" },
+    { label: "Archived", value: "archived" },
+  ];
+
+  const taxFilters = [
+    { label: "Taxable", value: "taxable" },
+    { label: "Exempt", value: "exempt" },
+  ];
+
+  
   const [itemCounts, setItemCounts] = useState<ItemCounts>({
     productCount: 0,
     serviceCount: 0,
@@ -51,9 +74,7 @@ export default function CatalogScreen() {
   const renderHeader = () => {
     return (
       <>
-        <View
-          style={[globalStyles.flex_items_center_spaced_between, styles.header]}
-        >
+        <View style={[globalStyles.flex_items_center_spaced_between, styles.header]}>
           <View style={styles.headerSection}>
             <MaterialCommunityIcons
               name="package-variant"
@@ -77,13 +98,23 @@ export default function CatalogScreen() {
           </View>
         </View>
 
-        <View
-          style={[
-            globalStyles.flex_items_center_spaced_between,
-            styles.listHeader,
-          ]}
-        >
-          <Text style={styles.listHeaderTxt}>Recent Items</Text>
+        <View style={[styles.listHeader]}>
+          <HorizontalFilter
+            options={catalogFilters}
+            selectedValue={type}
+            onChange={setType}
+          />
+          <HorizontalFilter
+            options={availabilityFilters}
+            selectedValue={availability}
+            onChange={setAvailability}
+          />
+
+          <HorizontalFilter
+            options={taxFilters}
+            selectedValue={tax}
+            onChange={setTax}
+          />
         </View>
       </>
     );
@@ -195,8 +226,10 @@ const styles = StyleSheet.create({
     color: gray[5],
   },
   listHeader: {
-    paddingVertical: 16,
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: gray[1],
     backgroundColor: gray[0],

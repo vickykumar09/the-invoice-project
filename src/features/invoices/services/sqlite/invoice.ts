@@ -5,7 +5,7 @@ import { calculateInvoiceSummary } from "../../utils/calculators/invoiceSummary"
 import { Result } from "@/types/shared";
 import { validateInvoice } from "../../utils/validators/invoice";
 import { FetchFnParams } from "@/hooks/usePagination";
-import { Invoice, InvoiceInfoProps, InvoiceType } from "../../types/invoice";
+import { Invoice, InvoiceType, NewInvoice } from "../../types/invoice";
 import { InvoiceItem } from "../../types/item";
 import { InvoiceCardData } from "../../types";
 import { getInvoiceItems } from "./item";
@@ -15,7 +15,7 @@ import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItem
 // ------ Create Invoice ------ /
 export const createInvoice = async (
   invoiceType: InvoiceType,
-  insertData: InvoiceInfoProps
+  insertData: NewInvoice
 ): Promise<Result<Partial<Invoice>>> => {
   // 1. Calculate Values
   const now = new Date().toISOString();

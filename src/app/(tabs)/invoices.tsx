@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -20,11 +21,26 @@ import { getInvoices } from "@/features/invoices/services/sqlite/invoice";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
 import { useRouter } from "expo-router";
+import { InvoiceStatus } from "@/features/invoices/types/invoice";
+import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
+
+// Item type	All, Products, Services
+// Availability	All, Active, Archived
+// Tax	All, Taxable, Exempt
 
 export default function InvoicesScreen() {
   const router = useRouter();
   const [visible, setVisible] = useState<boolean>(false);
   const [openSearch, setOpenSearch] = useState<boolean>(false);
+
+  const invoiceFilters: FilterOption[] = [
+    { label: "All", value: "all" },
+    { label: "Draft", value: "draft" },
+    { label: "Issued", value: "issued" },
+    { label: "Cancelled", value: "cancelled" }
+  ];
+
+  const [status, setStatus] = useState("all");
 
   const {
     data: recentInvoices,
@@ -34,6 +50,14 @@ export default function InvoicesScreen() {
     loadMore,
     reset,
   } = usePagination(getInvoices);
+
+  const filteredInvoices = useMemo(() => {
+    if (status === "all") return recentInvoices;
+
+    return recentInvoices.filter(
+      (invoice) => invoice.status === status
+    );
+  }, [recentInvoices, status]);
 
   // Render Item
   const renderItem = useCallback(({ item }: { item: any }) => {
@@ -83,13 +107,12 @@ export default function InvoicesScreen() {
           </View>
         </View>
 
-        <View
-          style={[
-            globalStyles.flex_items_center_spaced_between,
-            styles.listHeader,
-          ]}
-        >
-          <Text style={styles.listHeaderTxt}>Recent Invoices</Text>
+        <View style={styles.listHeader}>
+          <HorizontalFilter
+            options={invoiceFilters}
+            selectedValue={status}
+            onChange={setStatus}
+          />
         </View>
       </>
     );
@@ -122,7 +145,7 @@ export default function InvoicesScreen() {
       return (
         <ListEmpty
           icon="inbox"
-          title="No invoices yet."
+          title={`No ${status} invoices yet.`}
           subtitle="Tap + in the top-right corner to create your first invoice."
         />
       );
@@ -155,7 +178,7 @@ export default function InvoicesScreen() {
           onSearchPress={() => setOpenSearch(true)}
         />
         <FlatList
-          data={recentInvoices}
+          data={filteredInvoices}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           ItemSeparatorComponent={ItemSeparator}
@@ -206,8 +229,8 @@ const styles = StyleSheet.create({
     color: gray[5],
   },
   listHeader: {
-    paddingVertical: 16,
-    paddingHorizontal: 20,
+    gap: 6,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: gray[1],
     backgroundColor: gray[0],

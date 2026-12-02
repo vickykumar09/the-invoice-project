@@ -1,12 +1,7 @@
-import { gray, rose } from "@/constants/color-palettes";
-import {
-  Feather,
-  FontAwesome,
-  FontAwesome6,
-  Fontisto,
-} from "@expo/vector-icons";
-import { Tabs } from "expo-router";
 import { Platform } from "react-native";
+import { Tabs } from "expo-router";
+import { Feather, FontAwesome, FontAwesome6, Fontisto } from "@expo/vector-icons";
+import { gray, rose } from "@/constants/color-palettes";
 
 export default function TabLayout() {
   return (

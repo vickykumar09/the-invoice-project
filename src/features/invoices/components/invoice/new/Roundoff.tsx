@@ -5,7 +5,7 @@ import { InvoiceRoundOffMode, InvoiceRoundOffProps } from '@/features/invoices/t
 
 type Props = {
   data: InvoiceRoundOffProps;
-  onChange: (value: string) => void;
+  onChange: (value: InvoiceRoundOffMode) => void;
 }
 
 export default function InvoiceRoundOff({
@@ -25,7 +25,7 @@ export default function InvoiceRoundOff({
             { id: 2, label: 'Up (+)', value: 'up' },
             { id: 3, label: 'Down (-)', value: 'down' },
           ]}
-          onChange={(value) => onChange(value)}
+          onChange={(value) => onChange(value as InvoiceRoundOffMode)}
         />
       </View>
     </View>

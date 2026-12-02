@@ -9,6 +9,7 @@ import globalStyles from "@/styles/globalStyles";
 import { formatDateString, getSmartTimestamp } from "@/utils/date-time/format";
 import { formatCurrency } from "@/utils/money/format";
 import { INVOICE_TYPE_DETAILS } from "../../constants/invoice-types";
+import Badge from "@/components/ui/Badge";
 
 export const InvoiceRow = React.memo(function InvoiceRow({
   item,
@@ -16,13 +17,22 @@ export const InvoiceRow = React.memo(function InvoiceRow({
   item: any;
 }) {
   const router = useRouter();
-  const itemStatus = item.status.toUpperCase();
+  const itemStatus = item.status;
 
-  const date = new Date(item.created_at);
+  const formatInvoiceDate = (date: string) => {
+    const [year, month, day] = date.split("-");
 
-  const weekday = date
-    .toLocaleDateString("en-US", { weekday: "short" })
-    .toUpperCase();
+    return {
+      year,
+      month: new Date(
+        Number(year),
+        Number(month) - 1
+      ).toLocaleString("en-IN", { month: "short" }).toUpperCase(),
+      day,
+    };
+  };
+
+  const date = formatInvoiceDate(item.invoice_date);
 
   const pathname =
     item.status === "draft"
@@ -45,47 +55,49 @@ export const InvoiceRow = React.memo(function InvoiceRow({
       {/* Top */}
       <View style={styles.section}>
         <View style={[styles.dateBadge, { backgroundColor: gray[1] }]}>
-          <Text style={styles.date}>{date.getDate()}</Text>
-          <Text style={styles.day}>{weekday}</Text>
+          <View style={{alignItems: 'center', justifyContent: 'center', flex: 1}}>
+            <Text style={{fontSize: 10, color: gray[5]}}>{date.month}</Text>
+            <Text style={styles.date}>{date.day}</Text>
+          </View>
+          <Text style={styles.day}>{date.year}</Text>
         </View>
 
-        <View style={{ flex: 1, paddingBottom: 4 }}>
+        <View style={{ flex: 1}}>
+          {/* Invoice Number & Invoice Type */}
           <View style={[globalStyles.flex_items_center_spaced_between]}>
-            <Text style={{ color: gray[5], fontSize: 13, lineHeight: 14 }}>
+            <Text style={{ fontSize: 14, lineHeight: 14 }}>
               {item.invoice_number ?? "- - - - - -"}
             </Text>
-            <Text style={{ color: gray[5], fontSize: 13 }}>
-              {formatDateString(item.invoice_date)}
-            </Text>
+            <Badge
+              label={item.payment_status}
+              // backgroundColor="lime"
+              size={14}
+              color="orange"
+            />
           </View>
 
+          {/* Invoice Customer & Invoice Total */}
           <View style={globalStyles.flex_items_center_spaced_between}>
             <Text
-              style={{ fontWeight: 600, fontSize: 16, flexShrink: 1 }}
+              style={{ fontSize: 14, color: gray[5], flexShrink: 1 }}
               numberOfLines={1}
             >
-              {item.bill_to_name ??
-                INVOICE_TYPE_DETAILS[item?.invoice_type].title}
+              Customer Name
             </Text>
-            <Text style={{ color: gray[9], fontSize: 16 }}>
+            <Text style={{ color: gray[9], fontSize: 14 }}>
               {formatCurrency(item.grand_total)}
             </Text>
           </View>
-        </View>
-      </View>
 
-      {/* Bottom */}
-      <View style={styles.section}>
-        <View style={styles.dateBadge} />
-        <View
-          style={[globalStyles.flex_items_center_spaced_between, { flex: 1 }]}
-        >
-          <Text style={{ color: green[7], fontWeight: 600, fontSize: 12 }}>
-            {itemStatus}
-          </Text>
-          <Text style={{ color: gray[4], fontSize: 13 }}>
-            {getSmartTimestamp(item.updated_at)}
-          </Text>
+          {/* Invoice Status, Invoice Payment Status & Updated At */}
+          <View
+            style={[globalStyles.flex_items_center_spaced_between, { flex: 1, marginTop: 4 }]}
+          >
+            <Text>{INVOICE_TYPE_DETAILS[item?.invoice_type].title} · {itemStatus}</Text>
+            <Text style={{ color: gray[4], fontSize: 13 }}>
+              {getSmartTimestamp(item.updated_at)}
+            </Text>
+          </View>
         </View>
       </View>
     </Pressable>
@@ -115,18 +127,21 @@ const styles = StyleSheet.create({
     width: 40,
     alignSelf: "stretch",
     borderRadius: 6,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: "space-between",
   },
   date: {
-    fontSize: 15,
-    lineHeight: 15,
+    fontSize: 16,
+    lineHeight: 20,
     fontWeight: 600,
     color: gray[7],
   },
   day: {
     fontSize: 10,
-    color: gray[5],
-    letterSpacing: 0.5,
+    color: gray[9],
+    borderBottomLeftRadius:6,
+    borderBottomRightRadius:6,
+    backgroundColor: gray[2],
+    textAlign:  'center',
+    paddingVertical: 1
   },
 });

@@ -15,7 +15,10 @@ export default function InvoiceLayout() {
       }}
     >
       {/* New Invoice Creation */}
-      <Stack.Screen name="new/index" />
+      <Stack.Screen
+        name="new/index"
+      />
+      
       <Stack.Screen
         name="new/[invoiceId]"
         options={{

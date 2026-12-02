@@ -1,8 +1,8 @@
 import { FieldRenderer } from "@/form/types";
 import { FontAwesome5 } from "@expo/vector-icons";
-import { InvoiceInfoProps } from "../types/invoice";
+import { NewInvoice } from "../types/invoice";
 
-export const invoiceFormRenderer: FieldRenderer<InvoiceInfoProps> = (
+export const invoiceFormRenderer: FieldRenderer<NewInvoice> = (
   key,
   data
 ) => {
