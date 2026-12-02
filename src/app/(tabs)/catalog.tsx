@@ -25,6 +25,22 @@ import globalStyles from "@/styles/globalStyles";
 import { InvoiceStatus } from "@/features/invoices/types/invoice";
 import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
 
+const catalogFilters: FilterOption[] = [
+  { label: "All", value: "all" },
+  { label: "Products", value: "products" },
+  { label: "Services", value: "services" },
+];
+
+const availabilityFilters = [
+  { label: "Active", value: "active" },
+  { label: "Archived", value: "archived" },
+];
+
+const taxFilters = [
+  { label: "Taxable", value: "taxable" },
+  { label: "Exempt", value: "exempt" },
+];
+
 export default function CatalogScreen() {
   const router = useRouter();
   const [openSearch, setOpenSearch] = useState<boolean>(false);
@@ -33,21 +49,6 @@ export default function CatalogScreen() {
   const [availability, setAvailability] = useState("all");
   const [tax, setTax] = useState("all");
 
-  const catalogFilters: FilterOption[] = [
-    { label: "All", value: "all" },
-    { label: "Products", value: "products" },
-    { label: "Services", value: "services" },
-  ];
-
-  const availabilityFilters = [
-    { label: "Active", value: "active" },
-    { label: "Archived", value: "archived" },
-  ];
-
-  const taxFilters = [
-    { label: "Taxable", value: "taxable" },
-    { label: "Exempt", value: "exempt" },
-  ];
 
   
   const [itemCounts, setItemCounts] = useState<ItemCounts>({

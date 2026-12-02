@@ -6,6 +6,14 @@
  *
  */
 
+/**
+ * My final recommendation:
+ *  - Catalog item    Invoice	Tax invoice	Bill of supply
+ *  - Taxable item	  Allow   Allow	      Restrict
+ *  - Exempt item	    Allow   Allow	      Allow
+ *  - No tax details	Allow	  Allow, require classification	Allow, require classification
+ */
+
 export const INVOICE_SCHEMA = `
   CREATE TABLE IF NOT EXISTS invoices (
     id TEXT PRIMARY KEY,
@@ -119,14 +127,6 @@ export const INVOICE_CUSTOMER_SCHEMA = `
   );
 `;
 
-/**
- * My final recommendation:
- *  - Catalog item    Invoice	Tax invoice	Bill of supply
- *  - Taxable item	  Allow   Allow	      Restrict
- *  - Exempt item	    Allow   Allow	      Allow
- *  - No tax details	Allow	  Allow, require classification	Allow, require classification
- */
-
 export const INVOICE_ITEM_SCHEMA = `
   CREATE TABLE IF NOT EXISTS invoice_items (
     id TEXT PRIMARY KEY,
@@ -209,36 +209,41 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
   );
 `;
 
+/**
+ * INVOICE TRANSACTIONS - Payments, credit notes, debit notes & refunds.
+ */
+
 export const INVOICE_PAYMENT_SCHEMA = `
   CREATE TABLE IF NOT EXISTS invoice_payments (
     id TEXT PRIMARY KEY,
+    business_id TEXT NOT NULL,
     invoice_id TEXT NOT NULL,
 
     paid_at TEXT NOT NULL,
     amount INTEGER NOT NULL CHECK(amount > 0),
     method TEXT NOT NULL
-    CHECK(method IN (
-      'cash',
-      'upi',
-      'card',
-      'bank_transfer',
-      'cheque',
-      'demand draft',
-      'voucher',
-      'credit_note',
-      'other'
-    )),
+      CHECK(method IN (
+        'cash',
+        'upi',
+        'card',
+        'bank_transfer',
+        'cheque',
+        'demand draft',
+        'voucher',
+        'credit_note',
+        'other'
+      )),
     transaction_reference TEXT,
     notes TEXT,
 
     status TEXT NOT NULL DEFAULT 'completed'
-    CHECK(status IN (
-      'pending',
-      'completed',
-      'failed',
-      'cancelled',
-      'refunded'
-    )),
+      CHECK(status IN (
+        'pending',
+        'completed',
+        'failed',
+        'cancelled',
+        'refunded'
+      )),
 
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
@@ -246,46 +251,7 @@ export const INVOICE_PAYMENT_SCHEMA = `
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
-    FOREIGN KEY (invoice_id)
-      REFERENCES invoices(id)
-  );
-`;
-
-export const INVOICE_PAYMENT_INDEXES = `
-  CREATE INDEX IF NOT EXISTS idx_invoice_payments_invoice_id
-  ON invoice_payments(invoice_id);
-`;
-
-export const INVOICE_REFUND_SCHMEA = `
-  CREATE TABLE IF NOT EXISTS invoice_refunds (
-    id TEXT PRIMARY KEY,
-    business_id TEXT NOT NULL,
-    invoice_id TEXT NOT NULL,
-    credit_note_id TEXT,
-
-    amount REAL NOT NULL
-      CHECK (amount > 0),
-
-    method TEXT NOT NULL CHECK (
-      method IN ('cash', 'upi', 'card', 'cheque', 'demand_draft', 'bank_transfer')
-    ),
-    
-    reference_no TEXT,
-    reason TEXT,
-    notes TEXT,
-    
-    status TEXT NOT NULL CHECK (
-      status IN ('pending', 'processed', 'failed', 'cancelled')
-    ),
-
-    initiated_at INTEGER NOT NULL DEFAULT (strftime('%s','now')),
-    processed_at INTEGER DEFAULT NULL,
-
-    FOREIGN KEY (invoice_id) 
-      REFERENCES invoices(id),
-
-    FOREIGN KEY (credit_note_id)
-      REFERENCES credit_notes(id)
+    FOREIGN KEY (invoice_id) REFERENCES invoices(id)
   );
 `;
 
@@ -297,9 +263,9 @@ export const CREDIT_NOTE_SCHEMA = `
     credit_note_number TEXT NOT NULL,
 
     status TEXT NOT NULL DEFAULT 'draft',
-
+    
     subtotal REAL NOT NULL,
-
+    
     item_discount_amount
     invoice_discount_amount
     coupon_discount_amount
@@ -338,11 +304,60 @@ export const CREDIT_NOTE_ITEM_SCHEMA = `
 
     FOREIGN KEY (credit_note_id)
       REFERENCES credit_notes(id),
-
-    FOREIGN KEY (invoice_item_id)
+      
+      FOREIGN KEY (invoice_item_id)
       REFERENCES invoice_items(id)
   );
 `;
+
+export const INVOICE_REFUND_SCHMEA = `
+  CREATE TABLE IF NOT EXISTS invoice_refunds (
+    id TEXT PRIMARY KEY,
+    business_id TEXT NOT NULL,
+    invoice_id TEXT NOT NULL,
+    credit_note_id TEXT,
+
+    amount INTEGER NOT NULL
+      CHECK (amount > 0),
+
+    method TEXT NOT NULL
+      CHECK (method IN ('cash', 'upi', 'card', 'cheque', 'demand_draft', 'bank_transfer')),
+    
+    reference_id TEXT,
+    reason TEXT,
+    notes TEXT,
+    
+    status TEXT NOT NULL CHECK (
+      status IN ('pending', 'processed', 'failed', 'cancelled')
+    ),
+      
+    processsed_at TEXT NOT NULL,
+
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+
+    is_synced INTEGER NOT NULL DEFAULT 0
+      CHECK (is_synced IN (0, 1)),
+
+    FOREIGN KEY (invoice_id) REFERENCES invoices(id),
+    FOREIGN KEY (credit_note_id) REFERENCES credit_notes(id)
+  );
+`;
+
+export const INVOICE_PAYMENT_INDEXES = `
+  CREATE INDEX IF NOT EXISTS idx_invoice_payments_invoice_id
+  ON invoice_payments(invoice_id);
+`;
+
+/**
+ * NEXT PHASES
+ *  - Invoice Debit Notes
+ *  - Invoice Dispatch
+ *  - Invoice History
+ *  - Invoice Feedback (Customer Experience)
+ *  - Overall payments, debit notes, credit notes, refunds pages.
+ *  - Promotions : Coupons & Vouchers.
+ */
 
 export const DEBIT_NOTE_SCHEMA = `
   CREATE TABLE IF NOT EXISTS debit_notes (
@@ -490,28 +505,19 @@ export const INVOICE_DISPATCH_SCHEMA = `
 );
 `;
 
-export const TABLES = {
-  invoice_activities: `
-    CREATE TABLE IF NOT EXISTS invoice_activities (
-      id TEXT PRIMARY KEY,
-      business_id TEXT NOT NULL,
-      invoice_id TEXT NOT NULL,
+export const INVOICE_ACTIVITY_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS invoice_activities (
+    id TEXT PRIMARY KEY,
+    business_id TEXT NOT NULL,
+    invoice_id TEXT NOT NULL,
 
-      type TEXT NOT NULL,
-      title TEXT NOT NULL,
-      description TEXT,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
 
-      created_at TEXT NOT NULL
-    )
-  `,
-
-  meta: `
-    CREATE TABLE IF NOT EXISTS meta (
-      key TEXT PRIMARY KEY,
-      value TEXT
-    );
-  `,
-};
+    created_at TEXT NOT NULL
+  )
+`;
 
 
 /**

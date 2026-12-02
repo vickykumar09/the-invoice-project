@@ -37,9 +37,8 @@ export type RefundStatus =
 
 
 export type InvoicePayment = 
+  InvoiceChildEntity &
   InvoiceMetaEntity & {
-  id: string,
-  invoice_id: string,
   paid_at: string;
   amount: number;
   method: PaymentMethods;

@@ -28,36 +28,30 @@ import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
 // Availability	All, Active, Archived
 // Tax	All, Taxable, Exempt
 
+const invoiceFilters: FilterOption[] = [
+  { label: "All", value: "all" },
+  { label: "Draft", value: "draft" },
+  { label: "Issued", value: "issued" },
+  { label: "Cancelled", value: "cancelled" }
+];
+
 export default function InvoicesScreen() {
   const router = useRouter();
   const [visible, setVisible] = useState<boolean>(false);
   const [openSearch, setOpenSearch] = useState<boolean>(false);
 
-  const invoiceFilters: FilterOption[] = [
-    { label: "All", value: "all" },
-    { label: "Draft", value: "draft" },
-    { label: "Issued", value: "issued" },
-    { label: "Cancelled", value: "cancelled" }
-  ];
-
+  // Fetch paginated invoices
+  const { data, loading, hasMore, reset, fetchData, loadMore } = usePagination(getInvoices);
+  
+  // Filter data to show
   const [status, setStatus] = useState("all");
-
-  const {
-    data: recentInvoices,
-    loading,
-    hasMore,
-    fetchData,
-    loadMore,
-    reset,
-  } = usePagination(getInvoices);
-
   const filteredInvoices = useMemo(() => {
-    if (status === "all") return recentInvoices;
+    if (status === "all") return data;
 
-    return recentInvoices.filter(
+    return data.filter(
       (invoice) => invoice.status === status
     );
-  }, [recentInvoices, status]);
+  }, [data, status]);
 
   // Render Item
   const renderItem = useCallback(({ item }: { item: any }) => {
@@ -120,24 +114,20 @@ export default function InvoicesScreen() {
 
   // Render Footer
   const renderFooter = useCallback(() => {
-    if (recentInvoices.length === 0) {
-      return null;
-    }
+    if (filteredInvoices.length === 0) return null;
 
-    if (loading) {
-      return <ActivityIndicator />;
-    }
+    if (loading) return <ActivityIndicator />;
 
     if (!hasMore) {
       return (
         <ListFooter
-          text={`Showing ${recentInvoices.length} ${recentInvoices.length === 1 ? "item" : "items"}`}
+          text={`Showing ${filteredInvoices.length} ${filteredInvoices.length === 1 ? "item" : "items"}`}
         />
       );
     }
 
     return null;
-  }, [recentInvoices.length, loading, hasMore]);
+  }, [filteredInvoices.length, loading, hasMore]);
 
   // Render Empty
   const renderEmpty = () => {
@@ -186,7 +176,7 @@ export default function InvoicesScreen() {
           ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
           contentContainerStyle={
-            recentInvoices.length <= 0 && { flex: 1, backgroundColor: "white" }
+            filteredInvoices.length <= 0 && { flex: 1, backgroundColor: "white" }
           }
           onEndReached={hasMore ? loadMore : undefined}
           onEndReachedThreshold={0.5}

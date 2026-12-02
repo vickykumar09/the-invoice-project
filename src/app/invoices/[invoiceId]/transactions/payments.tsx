@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -11,21 +11,31 @@ import Separator from "@/components/flatlist/ItemSeparator";
 // Invoice
 import { InvoiceHero } from "@/features/invoices/components/InvoiceHero";
 import { PaymentRow } from "@/features/invoices/components/rows/Payment";
-import { InvoicePayment } from "@/features/invoices/types";
 
 import ListEmpty from "@/components/flatlist/ListEmpty";
 import { blue, gray, rose } from "@/constants/color-palettes";
-import { getInvoicePayments } from "@/features/invoices/services/sqlite/actions/payment";
+import { getInvoicePayments } from "@/features/invoices/services/sqlite/transactions/payment";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
 import NewPaymentComponent from "@/features/invoices/components/invoice/transactions/Payment";
 import TextLink from "@/components/ui/TextLink";
-import { Feather, FontAwesome } from "@expo/vector-icons";
+import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
+import { InvoicePayment } from "@/features/invoices/types/transactions";
+import { createTable, fetchTableColumnsInfo } from "@/utils/system/storage";
+import { INVOICE_PAYMENT_SCHEMA } from "@/libs/db/schemas/invoice";
+
+const paymentFilters: FilterOption[] = [
+  { label: "All", value: "all" },
+  { label: "Completed", value: "completed" },
+  { label: "Pending", value: "pending" },
+  { label: "Failed", value: "failed" }
+];
 
 export default function InvoicePaymentsScreen() {
   const router = useRouter();
   const { invoiceId } = useLocalSearchParams();
 
+  // Fetch paginated payments belonging to the current invoice
   const { data, loading, hasMore, reset, fetchData, loadMore } = usePagination(
     (params) => getInvoicePayments(invoiceId as string),
   );
@@ -34,6 +44,15 @@ export default function InvoicePaymentsScreen() {
     fetchData();
   }, []);
 
+  // Filter data To show
+  const [selectedFilter, setSelectedFilter] = useState("all");
+  const filteredData = useMemo(() => {
+    if (selectedFilter === "all") return data;
+
+    return data.filter(
+      (invoice) => invoice.status === selectedFilter
+    );
+  }, [data, selectedFilter]);
 
   // Handle Setting Invoice Payment Status to Paid Manually
   const handleMarkAsPaid = () => {
@@ -53,10 +72,10 @@ export default function InvoicePaymentsScreen() {
     ];
 
     return (
-      <View style={{gap: 40}}>
+      <View style={{}}>
         <View>
-          <Text style={{ fontFamily: "RajdhaniBold", fontSize: 18 }}>Summary</Text>
-          <View style={{gap: 8, marginLeft: 12,  marginVertical: 10}}>
+          <Text style={{ fontFamily: "RajdhaniBold", fontSize: 18, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: gray[0] }}>Summary</Text>
+          <View style={{gap: 8, backgroundColor: 'white', padding: 20}}>
             {paymentSummaryItems.map((each) => {
               const { label, value } = each;
               return (
@@ -77,17 +96,23 @@ export default function InvoicePaymentsScreen() {
               <Text style={styles.titleTxt}>Payment Status</Text>
               <Text style={styles.valueTxt}>partially paid</Text>
             </View>
-          </View>
-          <View style={{alignItems: 'center'}}>
+          <View style={{alignItems: 'center', marginTop:12}}>
             <TextLink
               text="Mark As Paid"
-              onPress={() => console.log('paid')}
+              onPress={() => fetchTableColumnsInfo('invoice_payments')}
               size={18}
               color={blue[7]}
             />
           </View>
+          </View>
         </View>
-        <Text style={{ fontFamily: "RajdhaniBold", fontSize: 18 }}>History</Text>
+        <View style={styles.listHeader}>
+          <HorizontalFilter
+            options={paymentFilters}
+            selectedValue={selectedFilter}
+            onChange={setSelectedFilter}
+          />
+        </View>
       </View>
     )
   }
@@ -115,9 +140,8 @@ export default function InvoicePaymentsScreen() {
   return (
     <>
       <SafeAreaView edges={["bottom", "left", "right"]} style={globalStyles.safeAreaView}>
-        <View style={{ flex: 1, gap: 16 }}>
+        <View style={{ flex: 1 }}>
           <InvoiceHero />
-          <Text style={{ fontFamily: "RajdhaniBold", fontSize: 20, paddingHorizontal: 20}}>Payments</Text>
           <FlatList
             data={data}
             keyExtractor={(item) => item.id}
@@ -127,7 +151,7 @@ export default function InvoicePaymentsScreen() {
             ListFooterComponent={renderFooter}
             ListEmptyComponent={!loading ? renderEmpty : null}
             contentContainerStyle={
-              data.length <= 0 && { flex: 1, backgroundColor: "white", padding: 20 }
+              data.length <= 0 && { flex: 1, backgroundColor: 'white' }
             }
           />
         </View>
@@ -156,7 +180,6 @@ const styles = StyleSheet.create({
   titleTxt: {
     flex: 1,
     fontSize: 15,
-    fontFamily: "NunitoBold",
     color: gray[5]
   },
   valueTxt: {
@@ -180,5 +203,14 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     backgroundColor: rose[2],
+  },
+  listHeader: {
+    gap: 6,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: gray[1],
+    borderBottomWidth: 1,
+    borderBottomColor: gray[1],
+    backgroundColor: gray[0],
   },
 });

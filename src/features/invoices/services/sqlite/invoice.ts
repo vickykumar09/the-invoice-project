@@ -12,7 +12,7 @@ import { getInvoiceItems } from "./item";
 import { getInvoiceCustomer } from "./customer";
 import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
 
-// ------ Create Invoice ------ /
+// ------ Create Invoice ------ //
 export const createInvoice = async (
   invoiceType: InvoiceType,
   insertData: NewInvoice

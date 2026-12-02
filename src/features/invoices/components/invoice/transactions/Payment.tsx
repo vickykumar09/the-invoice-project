@@ -14,13 +14,9 @@ import { useModal } from "@/hooks/useModal";
 import { confirmDiscard } from "@/utils/alerts";
 import IconBtn from "@/components/IconBtn";
 
-type Props = {
-  invoiceId: string;
-};
-
 export default function NewPaymentComponent({
   invoiceId
-}: Props) {
+}: { invoiceId: string }) {
   const { visible, openModal, closeModal } = useModal();
 
   // Handle Invoice Item Addition

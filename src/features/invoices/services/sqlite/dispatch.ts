@@ -51,3 +51,5 @@ export const insertInvoiceDispatchDetails = async (invoiceId: string) => {
     throw error
   }
 }
+
+// ------ Get Invoice Dispatch Details ------ //

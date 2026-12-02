@@ -12,6 +12,20 @@ export default function TransactionsLayout() {
         headerStyle: { backgroundColor: rose[2] },
         title: "Transactions",
       }}
-    />
+    >
+      <Stack.Screen
+        name="payments"
+        options={{
+          headerTitle: `Payments`,
+        }}
+      />
+
+      <Stack.Screen
+        name="refunds"
+        options={{
+          headerTitle: `Refunds`,
+        }}
+      />
+    </Stack>
   );
 }
