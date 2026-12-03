@@ -1,5 +1,8 @@
 import { Alert } from "react-native";
 import { supabase } from "@/libs/api/supabase";
+import { Invoice, InvoiceTax } from "../../types/invoice";
+import { InvoiceCustomerData } from "../../types/customer";
+import { InvoiceItem, InvoiceItemTax } from "../../types/item";
 
 // Fetch all invoices associated with this business
 export const fetchAllInvoices = async (id: string) => {
@@ -37,8 +40,35 @@ export const fetchInvoice = async () => {
   return;
 };
 
-// Create an invoice for a customer
-export const createInvoice = async () => {
+
+/**
+ * Inserts a newly issued invoice and its associated records into the database,
+ * including invoice items, customer details, and applicable tax details.
+ */
+// Use a transaction here.
+export const insertInvoice = async (
+  invoiceId: string,
+  invoice: Invoice,
+  invoiceTax: InvoiceTax,
+  invoiceCustomer: InvoiceCustomerData,
+  invoiceItem: InvoiceItem,
+  invoiceItemTax: InvoiceItemTax
+) => {
+
+  /**
+   * Some Validations to do
+   * 
+   * 1. Authenticated used owns the business.id
+   * 2. Invoice ID is unique.
+   * 3. Child records reference the correct invoice.
+   * 4. Database constraints are satisfied.
+   * 5. All insertions succeed or roll back together.
+   * 
+   * - First upload invoice to supabase
+   * on success id is returned use that id in all other table fillings
+   * 
+   */
+
   try {
     const { data: invoice, error } = await supabase
       .from("invoices")
@@ -61,23 +91,4 @@ export const createInvoice = async () => {
   }
 };
 
-// Add items to invoice
-export const addInvoiceItem = async (invoiceId: string) => {
-  try {
-    const { data: items, error: itemsError } = await supabase
-      .from("invoice_items")
-      .insert([
-        {
-          invoice_id: invoiceId,
-          product_id: "04d4e1ce-81db-4511-81a9-a752debe0032",
-          unit_price: 500,
-          quantity: 2,
-          discount: 100,
-        },
-      ])
-      .select();
-    console.log(items, itemsError);
-  } catch (error) {
-    console.log(error);
-  }
-};
+

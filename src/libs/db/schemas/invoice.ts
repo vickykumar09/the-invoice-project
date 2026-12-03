@@ -74,16 +74,14 @@ export const INVOICE_TAX_SCHEMA = `
     cgst_total INTEGER NOT NULL DEFAULT 0,
     sgst_total INTEGER NOT NULL DEFAULT 0,
     igst_total INTEGER NOT NULL DEFAULT 0,
-    cess_total INTEGER NOT NULL DEFAULT 0,
 
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
-    FOREIGN KEY (invoice_id)
-      REFERENCES invoices(id)
-      ON DELETE CASCADE
+    FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
   );
 `;
 
@@ -200,6 +198,7 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
       
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
@@ -214,7 +213,7 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
  */
 
 export const INVOICE_PAYMENT_SCHEMA = `
-  CREATE TABLE IF NOT EXISTS invoice_payments (
+  CREATE TABLE IF NOT EXISTS payments (
     id TEXT PRIMARY KEY,
     business_id TEXT NOT NULL,
     invoice_id TEXT NOT NULL,
@@ -311,7 +310,7 @@ export const CREDIT_NOTE_ITEM_SCHEMA = `
 `;
 
 export const INVOICE_REFUND_SCHMEA = `
-  CREATE TABLE IF NOT EXISTS invoice_refunds (
+  CREATE TABLE IF NOT EXISTS refunds (
     id TEXT PRIMARY KEY,
     business_id TEXT NOT NULL,
     invoice_id TEXT NOT NULL,

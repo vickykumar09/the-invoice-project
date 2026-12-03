@@ -124,6 +124,104 @@ export const deleteInvoice = async (
   }
 }
 
+// ------ Get Invoice ------ //
+export const getInvoice = async (
+  invoiceId: string
+) => {
+  try {
+    const db = await getDB();
+    const res = await db.getFirstAsync<Invoice & { items_count: number }>(
+      `
+      SELECT
+        invoices.*,
+        COUNT(invoice_items.id) AS items_count
+      FROM invoices
+
+      LEFT JOIN invoice_items
+        ON invoice_items.invoice_id = invoices.id
+
+      WHERE invoices.id = ?
+
+      GROUP BY invoices.id
+      `,
+      [invoiceId]
+    );
+
+    console.log(res);
+
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Fetches catalog items with pagination and optional search query, ordered by latest update.
+export const getInvoices = async({
+  limit,
+  offset,
+  query
+}: FetchFnParams): Promise<Invoice[]> => {
+  try {
+    const db = await getDB();
+    const searchQuery = query?.trim();
+
+    if(searchQuery) {
+      return db.getAllAsync<Invoice>(
+        `
+        SELECT *
+        FROM invoices
+        WHERE bill_to_name LIKE ?
+        ORDER BY updated_at DESC
+        LIMIT ? OFFSET ?
+        `,
+        [`%${searchQuery}%`, limit, offset]
+      );
+    }
+
+    const res = await db.getAllAsync<Invoice>(
+      `
+      SELECT *
+      FROM invoices
+      ORDER BY updated_at 
+      DESC
+      LIMIT ? OFFSET ?
+      `,
+      [limit, offset]
+    )
+    return res;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// ------ Search Invoices ------ //
+export const searchInvoices = async(params: {query: string, limit: number, offset: number}): Promise<InvoiceCardData[]> => {
+  const {query, limit, offset} = params;
+
+  if (!query.trim()) {
+    return [];
+  }
+
+  try {
+    const db = await getDB();
+    const result = await db.getAllAsync<InvoiceCardData>(
+      `
+      SELECT *
+      FROM invoices
+      WHERE customer_name LIKE ?
+      LIMIT ? OFFSET ?
+      `,
+      [`%${query}%`, 10, offset]
+    )
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+/** TO DELETE - ISSUE & CANCEL BELONG to supabase */
+
 // ------ Issue Invoice ------ //
 export const issueInvoice = async (
   invoiceId: string,
@@ -189,10 +287,9 @@ export const issueInvoice = async (
     };
   }
   
-  // 4. System Generated Data
-  const now = new Date().toISOString();
-
+  
   // 4. DB Operation
+  const now = new Date().toISOString();
   try {
     const db = await getDB();
     const res = await db.runAsync(
@@ -423,101 +520,5 @@ export const cancelInvoice = async (
         message: "Failed to cancel invoice."
       }
     };
-  }
-}
-
-// ------ Get Invoice ------ //
-export const getInvoice = async (
-  invoiceId: string
-) => {
-  try {
-    const db = await getDB();
-    const res = await db.getFirstAsync<Invoice & { items_count: number }>(
-      `
-      SELECT
-        invoices.*,
-        COUNT(invoice_items.id) AS items_count
-      FROM invoices
-
-      LEFT JOIN invoice_items
-        ON invoice_items.invoice_id = invoices.id
-
-      WHERE invoices.id = ?
-
-      GROUP BY invoices.id
-      `,
-      [invoiceId]
-    );
-
-    console.log(res);
-
-    return res;
-  } catch (error) {
-    throw error;
-  }
-};
-
-// Fetches catalog items with pagination and optional search query, ordered by latest update.
-export const getInvoices = async({
-  limit,
-  offset,
-  query
-}: FetchFnParams): Promise<Invoice[]> => {
-  try {
-    const db = await getDB();
-    const searchQuery = query?.trim();
-
-    if(searchQuery) {
-      return db.getAllAsync<Invoice>(
-        `
-        SELECT *
-        FROM invoices
-        WHERE bill_to_name LIKE ?
-        ORDER BY updated_at DESC
-        LIMIT ? OFFSET ?
-        `,
-        [`%${searchQuery}%`, limit, offset]
-      );
-    }
-
-    const res = await db.getAllAsync<Invoice>(
-      `
-      SELECT *
-      FROM invoices
-      ORDER BY updated_at 
-      DESC
-      LIMIT ? OFFSET ?
-      `,
-      [limit, offset]
-    )
-    return res;
-  } catch (error) {
-    throw error;
-  }
-}
-
-// ------ Search Invoices ------ //
-export const searchInvoices = async(params: {query: string, limit: number, offset: number}): Promise<InvoiceCardData[]> => {
-  const {query, limit, offset} = params;
-
-  if (!query.trim()) {
-    return [];
-  }
-
-  try {
-    const db = await getDB();
-    const result = await db.getAllAsync<InvoiceCardData>(
-      `
-      SELECT *
-      FROM invoices
-      WHERE customer_name LIKE ?
-      LIMIT ? OFFSET ?
-      `,
-      [`%${query}%`, 10, offset]
-    )
-
-    return result;
-  } catch (error) {
-    throw error;
   }
 }

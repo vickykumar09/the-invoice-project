@@ -1,10 +1,10 @@
 import HomeHeader from "@/components/headers/HomeHeader";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Button, StyleSheet, Text, View } from "react-native";
 import { getDB } from "@/libs/db/database";
 import { INVOICE_ITEM_SCHEMA, INVOICE_ITEM_TAX_SCHEMA, INVOICE_SCHEMA } from "@/libs/db/schemas/invoice";
 import globalStyles from "@/styles/globalStyles";
 import { createTable, fetchTableData, getTablesList, readDb } from "@/utils/system/storage";
-import { Button, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
   const handleClick = async () => {
