@@ -107,6 +107,7 @@ export const insertInvoiceItem = async (
   const errors = validateInvoiceItem(invoiceItem);
 
   if (Object.keys(errors).length > 0) {
+    console.log(errors)
     return {
       success: false,
       error: {

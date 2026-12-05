@@ -1,6 +1,7 @@
+import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import FormGuidelines from "@/components/common/FormGuidelines";
 import ModalHeader from "@/components/headers/ModalHeader";
-import { gray, rose } from "@/constants/color-palettes";
+import { gray, orange, rose } from "@/constants/color-palettes";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";
 import { InvoiceType } from "@/features/invoices/types/invoice";
 import { InvoiceItem, InvoiceItemTax } from "@/features/invoices/types/item";
@@ -12,7 +13,6 @@ import globalStyles from "@/styles/globalStyles";
 import modalStyle from "@/styles/modalStyles";
 import { confirmDiscard } from "@/utils/alerts";
 import { Feather } from "@expo/vector-icons";
-import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { INVOICE_ITEM_DISCOUNT_FIELDS, INVOICE_ITEM_FORM_FIELDS, INVOICE_ITEM_GUIDELINES, INVOICE_ITEM_TAX_FORM_FIELDS } from "../../../constants/form-fields/item";
 import { INITIAL_INVOICE_ITEM_STATE } from "../../../constants/initial-states/invoice-item";
 import IconBtn from "@/components/IconBtn";
@@ -147,8 +147,10 @@ export default function InvoiceItemComponent({
               showsVerticalScrollIndicator={false}
               style={{ backgroundColor: gray[0] }}
             >
+              <View style={{backgroundColor: 'white', paddingHorizontal: 20, paddingTop: 12}}>
+                <Text style={{padding: 12, borderRadius: 8, backgroundColor: orange[0], color: orange[7], textAlign: "center"}}>"This item will be added only to the current invoice and will not be saved to your catalog items."</Text>
+              </View>
               <View style={{ gap: 12 }}>
-                <Text style={{padding: 20, backgroundColor: 'white', textAlign: "center"}}>"This item will be added only to the current invoice and will not be saved to your catalog items."</Text>
 
                 <Form<InvoiceItem & InvoiceItemTax>
                   initialData={INITIAL_INVOICE_ITEM_STATE}

@@ -99,6 +99,7 @@ export default function InvoicesScreen() {
               </View>
             </View>
           </View>
+          <Text>Draft invoices are saved only on this device. They are not uploaded to the cloud. If you clear app data or uninstall the app, your unsynced drafts will be permanently lost.</Text>
         </View>
 
         <View style={styles.listHeader}>

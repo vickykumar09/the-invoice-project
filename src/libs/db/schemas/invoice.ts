@@ -160,6 +160,7 @@ export const INVOICE_ITEM_SCHEMA = `
 
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+    
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 

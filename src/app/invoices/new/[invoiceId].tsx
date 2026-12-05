@@ -11,7 +11,7 @@ import IconBtn from "@/components/IconBtn";
 import TextLink from "@/components/ui/TextLink";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 
-import { blue, gray, red, rose } from "@/constants/color-palettes";
+import { blue, gray, orange, red, rose } from "@/constants/color-palettes";
 import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
 import InvoiceInfo from "@/features/invoices/components/invoice/view-only/Info";
 import InvoiceDiscount from "@/features/invoices/components/invoice/new/Discount";
@@ -196,6 +196,15 @@ export default function InvoiceIssueScreen() {
               showsVerticalScrollIndicator={false}
             >
               <View style={{ flex: 1, gap: 12 }}>
+                {/* Local-only draft warning */}
+                <View style={[styles.container, {alignItems: 'center', backgroundColor: orange[0]}]}>
+                  <View style={globalStyles.flex_items_center}>
+                    <Feather name="info" size={17} color={orange[7]} style={{ marginTop: 2}}/>
+                    <Text style={{ fontSize: 16, fontWeight: 600, color: orange[6] }}>Draft saved locally</Text>
+                  </View>
+                  <Text style={{color: orange[4], textAlign: 'center'}}>This draft is saved only on this device and isn't uploaded to the cloud. Clearing app data or uninstalling the app will permanently delete it.</Text>
+                </View>
+
                 {/* Invoice Info */}
                 <View style={styles.container}>
                   <InvoiceInfo
