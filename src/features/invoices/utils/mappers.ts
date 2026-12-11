@@ -1,20 +1,19 @@
 import { normalizeBooleanString } from "@/form/utils/normalize";
 import { FormValues } from "@/form/types";
-import { InvoiceDiscount, InvoiceInfoProps, InvoiceRoundOff, InvoiceRoundOffMode,  } from "../types/invoice";
+import { InvoiceDetailsProps, InvoiceDiscount, InvoiceInfoProps, InvoiceRoundOff, InvoiceRoundOffMode } from "../types/invoice";
 import { InvoiceCustomerForm } from "../types/customer";
 import { toRoundOffMode, toValueType } from "./converter";
 import { toPaise } from "@/utils/money/convert";
+import { InvoiceItem } from "../types/item";
 
 export function toInvoiceInsert(
-  data: FormValues<InvoiceInfoProps>
-): InvoiceInfoProps {
+  data: FormValues<InvoiceInfoProps & InvoiceDetailsProps>
+): InvoiceInfoProps & InvoiceDetailsProps {
   const {
    invoice_date,
    place_of_supply,
    sales_channel,
    handled_by,
-   order_id,
-   order_date
   } = data
   
   return {
@@ -22,8 +21,18 @@ export function toInvoiceInsert(
     place_of_supply: place_of_supply,
     sales_channel: sales_channel,
     handled_by: handled_by,
-    order_id: order_id,
-    order_date: order_date
+  };
+}
+
+export function toInvoiceItemInsert(
+  data: FormValues<InvoiceItem>
+): InvoiceItem  {
+
+  return {
+    invoice_date: invoice_date,
+    place_of_supply: place_of_supply,
+    sales_channel: sales_channel,
+    handled_by: handled_by,
   };
 }
 

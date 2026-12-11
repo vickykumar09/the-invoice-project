@@ -119,9 +119,7 @@ export const INVOICE_CUSTOMER_SCHEMA = `
     is_synced INTEGER NOT NULL DEFAULT 0 
       CHECK (is_synced IN (0, 1)),
 
-    FOREIGN KEY (invoice_id)
-      REFERENCES invoices(id)
-      ON DELETE CASCADE
+    FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
   );
 `;
 
@@ -130,7 +128,7 @@ export const INVOICE_ITEM_SCHEMA = `
     id TEXT PRIMARY KEY,
     business_id TEXT NOT NULL,
     invoice_id TEXT NOT NULL,
-    
+
     item_id TEXT,
     type TEXT NOT NULL
       CHECK (type IN ('product', 'service')),
@@ -155,7 +153,6 @@ export const INVOICE_ITEM_SCHEMA = `
 
     allocated_invoice_discount_amount INTEGER NOT NULL DEFAULT 0
       CHECK (allocated_invoice_discount_amount >= 0),
-
     total_amount INTEGER NOT NULL DEFAULT 0,
 
     created_at TEXT NOT NULL,
@@ -164,9 +161,9 @@ export const INVOICE_ITEM_SCHEMA = `
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
-    FOREIGN KEY (invoice_id)
-      REFERENCES invoices(id)
-      ON DELETE CASCADE
+    FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
+    FOREIGN KEY (item_id) REFERENCE items(id)
+    FOREIGN KEY (measure_unit_id) REFERENCES measure_units(id)
   );
 `;
 
@@ -183,7 +180,7 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
         OR (tax_rate >= 0 AND tax_rate <= 100)
       ),
     
-    taxable_amount INTEGER NOT NULL,
+    taxable_amount INTEGER NOT NULL DEFAULT 0,
       
     cgst_rate REAL NOT NULL DEFAULT 0
       CHECK (cgst_rate >= 0 AND cgst_rate <= 100),
@@ -203,9 +200,7 @@ export const INVOICE_ITEM_TAX_SCHEMA = `
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
-    FOREIGN KEY (invoice_item_id)
-      REFERENCES invoice_items(id)
-      ON DELETE CASCADE
+    FOREIGN KEY (invoice_item_id) REFERENCES invoice_items(id) ON DELETE CASCADE
   );
 `;
 
@@ -519,6 +514,9 @@ export const INVOICE_ACTIVITY_SCHEMA = `
   )
 `;
 
+
+// In future to add "discount_scope" which can take "line" & "per_unit" as its values.
+// It defines whether to apply discount on tax-exclusive rate or amount
 
 /**
  * Coupon Schema

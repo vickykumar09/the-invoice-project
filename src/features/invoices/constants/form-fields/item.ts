@@ -1,7 +1,7 @@
 import { FormField } from "@/form/types";
 import { InvoiceItem, InvoiceItemTax } from "../../types/item"
-
-export const INVOICE_ITEM_FORM_FIELDS: FormField<InvoiceItem>[] = [
+ 
+export const INVOICE_ITEM_CORE_FIELDS: FormField<InvoiceItem>[] = [
   {
     key: 'type',
     label: 'Type',
@@ -148,7 +148,7 @@ export const INVOICE_ITEM_DISCOUNT_FIELDS: FormField<InvoiceItem>[] = [
 
 
 // Invoice Item Tax Fields
-export const INVOICE_ITEM_TAX_FORM_FIELDS: FormField<InvoiceItemTax>[] = [
+export const INVOICE_ITEM_TAX_FIELDS: FormField<InvoiceItemTax>[] = [
   { 
     key: 'hsn_sac_code',
     label: 'HSN / SAC Code',

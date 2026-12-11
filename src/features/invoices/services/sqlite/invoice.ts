@@ -5,12 +5,14 @@ import { calculateInvoiceSummary } from "../../utils/calculators/invoiceSummary"
 import { Result } from "@/types/shared";
 import { validateInvoice } from "../../utils/validators/invoice";
 import { FetchFnParams } from "@/hooks/usePagination";
-import { Invoice, InvoiceType, NewInvoice } from "../../types/invoice";
+import { Invoice, InvoicePaymentStatus, InvoiceStatus, InvoiceType, NewInvoice } from "../../types/invoice";
 import { InvoiceItem } from "../../types/item";
 import { InvoiceCardData } from "../../types";
 import { getInvoiceItems } from "./item";
 import { getInvoiceCustomer } from "./customer";
 import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
+import { SQLiteDatabase } from "expo-sqlite";
+import { getInvoiceProperties } from "./shared";
 
 // ------ Create Invoice ------ //
 export const createInvoice = async (
@@ -256,7 +258,7 @@ export const issueInvoice = async (
       success: false, 
       error: {
         code: "DATABASE_ERROR",
-        message: "Invoice cannot be cancelled after payment."
+        message: "Invoice cannot be issued after payment."
       }
     };
   }
@@ -445,29 +447,30 @@ export const issueInvoice = async (
 export const cancelInvoice = async (
   invoiceId: string
 ) => {
-  const invoice = await getInvoice(invoiceId);
+  // 1. Get the initilized database instance
+  const db = await getDB();
 
-  if (!invoice) {
-    return { 
-      success: false, 
-      error: {
-        code: "NOT_FOUND_ERROR",
-        message: "Invoice not found."
-      }
-    };
+  // 2. Check if the invoice exists, is issued and unpaid.
+  const invoiceProperties = await getInvoiceProperties(db, invoiceId);
+
+  // A. Database error || Invoice doesn't exist
+  if (!invoiceProperties.success) {
+    return invoiceProperties;
   }
 
-  if (invoice.status !== "issued") {
-    return { 
-      success: false, 
+  // B. Invoice exists
+  const { status, payment_status } = invoiceProperties.data;
+  if (status !== "issued") {
+    return {
+      success: false,
       error: {
         code: "DATABASE_ERROR",
         message: "Only issued invoices can be cancelled."
-      }
+      },
     };
   }
 
-  if (invoice.payment_status !== "unpaid") {
+  if (payment_status !== "unpaid") {
     return { 
       success: false, 
       error: {
@@ -477,10 +480,9 @@ export const cancelInvoice = async (
     };
   }
 
+  // 3. DB Operation
   const now = new Date().toISOString();
-
   try {
-    const db = await getDB();
     const res = await db.runAsync(
       `
       UPDATE invoices
@@ -490,7 +492,7 @@ export const cancelInvoice = async (
       WHERE id = $invoice_id;
       `,
       {
-        $invoice_id: invoice.id,
+        $invoice_id: invoiceId,
         $cancelled_at: now,
         $updated_at: now,
       }

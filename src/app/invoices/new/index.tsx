@@ -40,9 +40,7 @@ export default function NewInvoiceScreen() {
   // Handle Invoice Creation
   const handleCreateInvoice = async (
     data: FormValues<NewInvoice>,
-    setErrors: React.Dispatch<
-      React.SetStateAction<FormErrors<NewInvoice>>
-    >,
+    setErrors: React.Dispatch<React.SetStateAction<FormErrors<NewInvoice>>>,
   ) => {
     // 1. Validate form values
     const formErrors = validateForm<NewInvoice>(

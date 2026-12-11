@@ -1,5 +1,20 @@
 import { FormErrors } from "@/form/types";
 
+// Defines whether an item is a product or service.
+export type ItemType = 
+  | 'product' 
+  | 'service'
+
+// Defines whether the rate includes or excludes tax.
+export type RateType = 
+  | 'inclusive'
+  | 'exclusive'
+
+// Defines the type of discount value.
+export type ValueType =
+  | 'none'
+  | 'fixed' 
+  | 'percentage'
 
 type CustomerActivity = {
   id: string;
@@ -13,11 +28,6 @@ type CustomerActivity = {
   entity_id: string;
 };
 
-export type ValueType =
-  | 'none'
-  | 'fixed' 
-  | 'percentage'
-
 export type BreadCrumb = {
   id: number;
   label: string;
@@ -30,9 +40,9 @@ export type ValidationResult = {
   error?: string;
 };
 
-
-export type ActionError<T> = { 
-  code: "VALIDATION_ERROR" | "DATABASE_ERROR" | "NOT_FOUND_ERROR";
+// Defines a standardized result structure for successful actions and errors.
+type ActionError<T> = { 
+  code: "DATABASE_ERROR" | "NOT_FOUND_ERROR" | "VALIDATION_ERROR";
   message: string;
   fields?: FormErrors<T>; 
 }; 

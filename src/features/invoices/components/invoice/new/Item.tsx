@@ -11,14 +11,17 @@ import { FormController } from "@/form/types";
 import { useModal } from "@/hooks/useModal";
 import globalStyles from "@/styles/globalStyles";
 import modalStyle from "@/styles/modalStyles";
-import { confirmDiscard } from "@/utils/alerts";
+import { confirmDiscard, showError, showSuccess } from "@/utils/alerts";
 import { Feather } from "@expo/vector-icons";
-import { INVOICE_ITEM_DISCOUNT_FIELDS, INVOICE_ITEM_FORM_FIELDS, INVOICE_ITEM_GUIDELINES, INVOICE_ITEM_TAX_FORM_FIELDS } from "../../../constants/form-fields/item";
+import { INVOICE_ITEM_CORE_FIELDS, INVOICE_ITEM_DISCOUNT_FIELDS, INVOICE_ITEM_GUIDELINES, INVOICE_ITEM_TAX_FIELDS } from "../../../constants/form-fields/item";
 import { INITIAL_INVOICE_ITEM_STATE } from "../../../constants/initial-states/invoice-item";
 import IconBtn from "@/components/IconBtn";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { insertInvoiceItem } from "@/features/invoices/services/sqlite/item";
 import InvoiceItemSummary from "../view-only/ItemSummary";
+import { validateForm } from "@/form/validators/form";
+import { toInvoiceInsert } from "@/features/invoices/utils/mappers";
+import { normalizeBooleanString } from "@/form/utils/normalize";
 
 type Props = {
   invoice_id: string;
@@ -37,44 +40,58 @@ export default function InvoiceItemComponent({
 
   // Form Sections
   const formSections = [
-    { title: "Basic Details", fields: INVOICE_ITEM_FORM_FIELDS },
+    { title: "Item Details", fields: INVOICE_ITEM_CORE_FIELDS },
     { title: "Discount Details", fields: INVOICE_ITEM_DISCOUNT_FIELDS },
     ...(invoice_type === 'taxable'
-      ? [{ title: "Tax Details", fields: INVOICE_ITEM_TAX_FORM_FIELDS }]
+      ? [{ title: "Tax Details", fields: INVOICE_ITEM_TAX_FIELDS }]
       : [])
   ];
 
   // Handle Invoice Item Addition
-  const handleSubmit = async (data) => {
+  const handleSubmit = async (
+    data,
+    setErrors
+  ) => {
     if (!invoice_id) {
-      Alert.alert("Delete failed", "Invoice Item ID is missing.");
+      Alert.alert("Addition failed", "Invoice ID is missing.");
       return;
     }
     console.log('data', data)
 
-    const {
-      hsn_sac_code,
-      rate_type,
-      tax_rate,
-      ...itemData
-    } = data;
-
-
-
-    const res = await insertInvoiceItem(invoice_id, invoice_type, itemData, data);
-    if (!res.success) {
-      // if (res.error.code === "VALIDATION_ERROR") {
-      //   setErrors(res.error.fields ?? {});
-      // }
-
-      Alert.alert(res.error.message);
+    const FIELDS = invoice_type === 'taxable'
+      ? [...INVOICE_ITEM_CORE_FIELDS, ...INVOICE_ITEM_DISCOUNT_FIELDS, ...INVOICE_ITEM_TAX_FIELDS]
+      : [...INVOICE_ITEM_CORE_FIELDS, ...INVOICE_ITEM_DISCOUNT_FIELDS]
+    
+    // 1. Validate form values
+    const formErrors = validateForm<InvoiceItem>(data, FIELDS);
+    if (Object.keys(formErrors).length > 0) {
+      setErrors(formErrors);
       return;
     }
 
-    Alert.alert('success')
+    // 2. Convert form values to database insert values
+    const insertData = toInvoiceInsert(data);
 
-    onAddItem(data);
-    closeModal();
+    // 3. Send database-ready data to SQLite
+    try {
+      const res = await insertInvoiceItem(invoice_id, data)
+      if (!res.success) {
+        if (res.error.code === "VALIDATION_ERROR") {
+          setErrors(res.error.fields ?? {});
+        }
+
+        Alert.alert(res.error.message);
+        return;
+      }
+
+      showSuccess("Invoice Item Added successfully.", () => {
+        onAddItem(data);
+        closeModal();
+      });
+    } catch (e) {
+      console.log(e);
+      showError("Something went wrong. Please try again.");
+    }  
   }
 
   // Render Footer
@@ -83,9 +100,6 @@ export default function InvoiceItemComponent({
     setErrors
   }: FormController<InvoiceItem>) => {
     // First convert the form values to db types with toInsert invoice before sending to calculator
-    data.invoice_type = invoice_type;
-    data.is_igst = is_igst;
-    data.allocatedInvoiceDiscount = 0;
     console.log('data', data)
     const summary = calculateInvoiceItemSummary(data);
     console.log("Invoice Item Summary", summary)
@@ -110,7 +124,7 @@ export default function InvoiceItemComponent({
             btnLabel="ADD"
             rippleColor={rose[0]}
             color={rose[8]}
-            onPress={() => handleSubmit(data)}
+            onPress={() => handleSubmit(data, setErrors)}
           />
         </View>
       </View>
@@ -162,6 +176,7 @@ export default function InvoiceItemComponent({
                   points={INVOICE_ITEM_GUIDELINES}
                 />
               </View>
+              <Text>"Discount applies to the entire item amount before GST, not per unit."</Text>
             </ScrollView>
           </View>
         </View>

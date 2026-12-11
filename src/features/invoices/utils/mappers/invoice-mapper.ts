@@ -27,8 +27,6 @@ export function mapInvoice(
     place_of_supply,
     sales_channel,
     handled_by,
-    order_id,
-    order_date,
     invoice_discount_type,
     invoice_discount_value,
     invoice_discount_amount,
@@ -42,7 +40,7 @@ export function mapInvoice(
   
   return {
     info: { invoice_number, invoice_date, status, payment_status },
-    details: { is_igst, place_of_supply, sales_channel, handled_by, order_id, order_date },
+    details: { is_igst, place_of_supply, sales_channel, handled_by },
     discount: { invoice_discount_type, invoice_discount_value, invoice_discount_amount },
     roundoff: { round_off_mode, round_off_amount },
     meta: { created_at, issued_at, cancelled_at, updated_at }

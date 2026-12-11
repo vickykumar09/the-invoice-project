@@ -13,7 +13,6 @@ import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItem
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { deleteInvoiceItem } from "../../services/sqlite/item";
 import { confirmDelete } from "@/utils/alerts";
-import { Feather, FontAwesome, FontAwesome5 } from "@expo/vector-icons";
 
 type InvoiceItemRowProps = {
   invoice_id: string;
@@ -80,16 +79,21 @@ export function InvoiceItemRow({
           </View>
 
           {/* Bottom Row */}
-          <View style={[globalStyles.flex_items_center]}>
-            <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
-              <Text style={{ color: gray[6] }}>{item.quantity}</Text>
-              <Text style={{color: gray[5]}}>{item.measure_unit_symbol}</Text>  
+          <View style={globalStyles.flex_items_center_spaced_between}>
+            <View style={[globalStyles.flex_items_center]}>
+              <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
+                <Text style={{ color: gray[6] }}>{item.quantity}</Text>
+                <Text style={{color: gray[5]}}>{item.measure_unit_symbol}</Text>  
+              </View>
+              <Text style={{fontWeight: 800}}>x</Text>
+              {/* <FontAwesome name="close" /> */}
+              <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
+                {/* Show effective rate means rate after item discount and invoice discount  */}
+                <Text style={{color: gray[6]}}>{formatCurrency(fromPaise(item.rate))}</Text>
+              </View>
             </View>
-            <Text style={{fontWeight: 800}}>x</Text>
-            {/* <FontAwesome name="close" /> */}
-            <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
-              <Text style={{color: gray[6]}}>{formatCurrency(fromPaise(item.rate))}/{item.measure_unit_symbol}</Text>
-            </View>
+
+            <Text>% GST</Text>
           </View>
         </View>
       </Pressable>

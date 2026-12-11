@@ -1,13 +1,4 @@
-import { ValueType } from "@/types/shared";
-
-export type ItemType = 
-  | 'product' 
-  | 'service'
-
-export type RateType = 
-  | 'inclusive'
-  | 'exclusive'
-
+import { ItemType, RateType } from "@/types/shared";
 
 // ------ SQLite DB Table Data Types ------//
 export type Item = {
@@ -27,6 +18,7 @@ export type Item = {
   rate: number;
   
   is_active: boolean;
+  
   created_at: string;
   updated_at: string;
   is_synced: boolean;
@@ -38,8 +30,6 @@ export type ItemTax = {
   hsn_sac_code: string | null;
   rate_type: RateType;
   tax_rate: number;
-  cess_type: ValueType;
-  cess_value: number | null;
   
   created_at: string;
   updated_at: string;
@@ -57,8 +47,6 @@ export type ItemForm = Pick<
   | 'rate_type'
   | 'hsn_sac_code'
   | 'tax_rate'
-  | 'cess_type'
-  | 'cess_value'
 >
 
 // ------ UI TYPES ------ //

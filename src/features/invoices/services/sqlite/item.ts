@@ -6,7 +6,7 @@ import { InvoiceItem, InvoiceItemTax, NewInvoiceItem } from "../../types/item";
 import { Result } from "@/types/shared";
 import { validateInvoiceItem, validateInvoiceItemTax } from "../../utils/validators/item";
 import { toPaise } from "@/utils/money/convert";
-import { InvoiceType } from "../../types/invoice";
+import { getInvoiceProperties } from "./shared";
 
 
 
@@ -64,15 +64,36 @@ async function createInvoiceItem(
 // Insert Invoice Item to an invoice
 export const insertInvoiceItem = async (
   invoiceId: string,
-  invoiceType: InvoiceType,
-  invoiceItemData: InvoiceItem,
-  invoiceItemTaxData: InvoiceItemTax
+  invoiceItemData: InvoiceItem & InvoiceItemTax,
 ): Promise<Result<InvoiceItem>> => {
-  // 1. Calculate Values
-  const { quantity, rate, discount_type, discount_value } = invoiceItemData;
-  const { hsn_sac_code, rate_type, tax_rate } = invoiceItemTaxData;
+  // 1. Get the initilized database instance
+  const db = await getDB();
 
-  const { amount, amountExcludingTax, itemDiscountAmount } = calculateInvoiceItemBase({
+  // 2. Check if the invoice exists and still in draft stage
+  const invoiceProperties = await getInvoiceProperties(db, invoiceId);
+
+  // A. Database error || Invoice doesn't exist
+  if (!invoiceProperties.success) {
+    return invoiceProperties;
+  }
+
+  // B. Invoice exists
+  const { invoice_type, is_igst, status, payment_status} = invoiceProperties.data;
+  if (status !== "draft") {
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Cannot modify an invoice that is not a draft.",
+      },
+    };
+  }
+
+  // 3. Calculate Values
+  const { hsn_sac_code, rate_type, tax_rate, ...itemData } = invoiceItemData;
+  const { quantity, rate, discount_type, discount_value } = itemData;
+
+  const { amount, amountExcludingTax, itemDiscountAmount, itemNetAmount } = calculateInvoiceItemBase({
     quantity,
     rate,
     discount_type,
@@ -81,9 +102,8 @@ export const insertInvoiceItem = async (
     tax_rate
   })
   
+  // 4. Generate Insert Item Object
   const now = new Date().toISOString();
-
-  // 2. Generate Insert Item Object
   const invoiceItem: InvoiceItem = {
     ...invoiceItemData,
     rate: toPaise(invoiceItemData.rate),
@@ -93,21 +113,20 @@ export const insertInvoiceItem = async (
     business_id: businessInfo.code,
     invoice_id: invoiceId,
     
-    created_at: now,
-    updated_at: now,
-    is_synced: false,
-    
     // Calculated Fields
     amount: amount,
     amount_excluding_tax: amountExcludingTax,
     discount_amount: itemDiscountAmount,
+    
+    created_at: now,
+    updated_at: now,
+    is_synced: false,
   };
 
   // Validate Insert Invoice Item Object
   const errors = validateInvoiceItem(invoiceItem);
-
   if (Object.keys(errors).length > 0) {
-    console.log(errors)
+    console.log('error', errors)
     return {
       success: false,
       error: {
@@ -118,10 +137,14 @@ export const insertInvoiceItem = async (
     };
   }
 
-  // 4. Prepare tax data
-  let insertTaxData: Partial<InvoiceItemTax> = {};
+  // 5. Prepare tax data
+  type NewInvoiceItemTax = Pick<
+    InvoiceItemTax,
+    "invoice_item_id" | "hsn_sac_code" | "rate_type" | "tax_rate" | "created_at" | "updated_at" | 'is_synced'
+  >;
+  let insertTaxData: NewInvoiceItemTax = {};
 
-  if(invoiceType === 'taxable') {
+  if(invoice_type === 'taxable') {
     insertTaxData = {
       invoice_item_id: invoiceItem.id,
       hsn_sac_code: hsn_sac_code,
@@ -134,7 +157,6 @@ export const insertInvoiceItem = async (
 
     // Validate tax data
     const taxErrors = validateInvoiceItemTax(insertTaxData);
-
     if (Object.keys(taxErrors).length > 0) {
       return {
         success: false,
@@ -147,14 +169,13 @@ export const insertInvoiceItem = async (
     }
   }
 
-  // 5. DB operation - Insert Invoice Item & Invoice Item Tax (when invoice type is taxable)
+  // 6. DB operation - Insert Invoice Item & Invoice Item Tax (when invoice type is taxable)
   const columns = Object.keys(invoiceItem);
   const values = Object.values(invoiceItem);
 
   const placeholders = values.map(() => "?").join(", ");
 
   try {
-    const db = await getDB();
     await db.withExclusiveTransactionAsync(async (txn) => {
       await txn.runAsync(
         `
@@ -164,7 +185,7 @@ export const insertInvoiceItem = async (
         values
       )
 
-      if (invoiceType === 'taxable') {
+      if (invoice_type === 'taxable') {
         const columns = Object.keys(insertTaxData);
         const values = Object.values(insertTaxData);
         const placeholders = values.map(() => '?').join(', ');
@@ -194,6 +215,7 @@ export const insertInvoiceItem = async (
   }
 }
 
+// This updates the invoice item allocated invoice discount and total amount and also the invoice item tax columns
 export const updateInvoiceItem = async () => {
 
 }
@@ -346,4 +368,3 @@ export const getFirstFiveInvoiceItems = async (
     throw error;
   }
 };
-

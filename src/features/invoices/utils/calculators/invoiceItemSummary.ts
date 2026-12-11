@@ -1,7 +1,6 @@
 import { toPaise } from '@/utils/money/convert';
 import { InvoiceItemSummaryParams } from '../../types/item';
-import { RateType } from '@/features/catalog/types';
-import { ValueType } from '@/types/shared';
+import { RateType, ValueType } from '@/types/shared';
 
 /**
  * 
@@ -29,6 +28,14 @@ import { ValueType } from '@/types/shared';
  * @returns Tax-exclusive rate in paise.
  */
 
+
+/**
+ * Flow
+ * - Convert the original rate to paise
+ * - Apply the item discount to the original rate
+ * 
+ * 
+ */
 type Props = {
   quantity: number,
   rate: number,

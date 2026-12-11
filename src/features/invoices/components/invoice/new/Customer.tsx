@@ -48,6 +48,11 @@ export default function InvoiceCustomerFormComponent({
     data: FormValues<InvoiceCustomerForm>,
     setErrors: React.Dispatch<React.SetStateAction<FormErrors<InvoiceCustomerForm>>>,
   ) => {
+    if (!invoiceId) {
+      Alert.alert("Addition failed", "Invoice ID is missing.");
+      return;
+    }
+
     const FIELDS = normalizeBooleanString(data.is_shipping_same_as_billing) 
       ? [...BILLING_FIELDS]
       : [...BILLING_FIELDS, ...SHIPPING_FIELDS]
