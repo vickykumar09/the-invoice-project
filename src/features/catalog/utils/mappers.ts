@@ -1,8 +1,9 @@
 import { toPaise } from "@/utils/money/convert";
-import { toCessType, toItemType, toNullableNumber, toRateType, toTaxRate } from "./converters";
+import { toCessType, toNullableNumber, toRateType, toTaxRate } from "./converters";
 import { ItemForm } from "../types";
 import { FormValues } from "@/form/types";
 import { normalizeOptionalString } from "@/form/utils/normalize";
+import { toItemType } from "@/utils/converter";
 
 export function toItemInsert(
   data: FormValues<ItemForm>

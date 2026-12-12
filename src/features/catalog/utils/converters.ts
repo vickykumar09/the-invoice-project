@@ -1,5 +1,4 @@
-import { ValueType } from "@/types/shared";
-import { ItemType, RateType } from "../types";
+import { ItemType, RateType, ValueType } from "@/types/shared";
 
 export function toTaxRate(value: string): number | null {
   if (value.trim() === "") return null;

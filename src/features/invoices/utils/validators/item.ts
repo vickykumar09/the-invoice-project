@@ -1,11 +1,23 @@
-import { InvoiceItem, InvoiceItemTax } from "../../types/item";
+import { ItemType, ValueType } from "@/types/shared";
+import { NewInvoiceItem, NewInvoiceItemTax } from "../../types/item";
 
 export type InvoiceItemValidationErrors = Partial<
-  Record<keyof InvoiceItem, string>
+  Record<keyof NewInvoiceItem, string>
 >
 
-export function validateInvoiceItem(
-  invoiceItem: InvoiceItem
+const validItemTypes: ItemType[] = [
+  "product",
+  "service",
+];
+
+const validDiscountTypes: ValueType[] = [
+  "none",
+  "percentage",
+  "fixed"
+];
+
+export function validateInvoiceItemInsertData(
+  invoiceItem: NewInvoiceItem
 ) : InvoiceItemValidationErrors {
   const errors: InvoiceItemValidationErrors = {};
 
@@ -37,47 +49,84 @@ export function validateInvoiceItem(
   if(!invoice_id) {
     errors.invoice_id = "Invoice ID is required."
   }
-  if(!type) {
-    errors.type = "Invoice Item ID is required."
+
+  // Item Type - Required + Allowed Value
+  if (!type) {
+    errors.type = "Item type is required.";
+  } else if (!validItemTypes.includes(type)) {
+    errors.type = "Invalid item type.";
   }
+
+  // Item Name - Required + Allowed Value
   if(!name) {
     errors.name = "Item name is required."
   }
+
+  // Mesure Unit Id - Required + Allowed Value
   if(!measure_unit_id) {
     errors.measure_unit_id = "Item measure unit is required."
   }
-  if(!rate) {
-    errors.rate = "Rate is required."
+
+  // Rate - Required + Allowed Value
+  if (!rate) {
+    errors.rate = "Rate is required.";
+  } else if (rate < 1 || rate > 1000000000) {
+    errors.rate = "Rate must be between 0.01 and 1,00,00,000.";
   }
-  if(!quantity) {
-    errors.quantity = "Quantity is required."
+
+  // Quantity - Required + Allowed Value
+  if (!quantity) {
+    errors.quantity = "Quantity is required.";
+  } else if (quantity <= 0) {
+    errors.quantity = "Quantity must be greater than 0";
   }
-  if(!amount) {
-    errors.amount = "Amount is required."
+
+  // Amount - Required + Allowed Value
+  if (!amount) {
+    errors.amount = "Amount is required.";
+  } else if (amount < 0) {
+    errors.amount = "Amount cannot be negative.";
   }
-  if(!amount_excluding_tax) {
-    errors.amount_excluding_tax = "Amount Excluding Tax is required."
+
+  // Amount Excluding Tax - Required + Allowed Value
+  if (!amount_excluding_tax) {
+    errors.amount_excluding_tax = "Amount Excluding Tax is required.";
+  } else if (amount_excluding_tax < 0) {
+    errors.amount_excluding_tax = "Amount Excluding Tax cannot be negative.";
   }
-  if(!discount_type) {
-    errors.discount_type = "Discount Type is required."
+
+  // Discount Type - Required + Allowed Value
+  if (!discount_type) {
+    errors.discount_type = "Discount type is required.";
+  } else if (!validDiscountTypes.includes(discount_type)) {
+    errors.discount_type = "Invalid Discount type.";
   }
+
+  // Discount Value - Required + Allowed Value
   if(!discount_value) {
     errors.discount_value = "Discount Value is required."
+  } else if(discount_value < 0) {
+    errors.discount_value = "Discount Value Cannot be negative."
   }
+
+  // Discount Value - Required + Allowed Value
   if(!discount_amount) {
     errors.discount_amount = "Discount Amount is required."
+  } else if(discount_amount < 0) {
+    errors.discount_amount = "Discount Amount Cannot be negative."
   }
+
   return errors;
 }
 
 
 // Invoice Item Tax Validator
 export type InvoiceItemTaxValidationErrors = Partial<
-  Record<keyof InvoiceItemTax, string>
+  Record<keyof NewInvoiceItemTax, string>
 >
 
 export function validateInvoiceItemTax(
-  invoiceItemTax: InvoiceItemTax
+  invoiceItemTax: NewInvoiceItemTax
 ) : InvoiceItemTaxValidationErrors {
   const errors: InvoiceItemTaxValidationErrors = {};
 
@@ -91,9 +140,6 @@ export function validateInvoiceItemTax(
   // Required Fields
   if(!invoice_item_id) {
     errors.invoice_item_id = "Invoice Item ID is required."
-  }
-  if(!hsn_sac_code) {
-    errors.hsn_sac_code = "Business ID is required."
   }
   if(!rate_type) {
     errors.rate_type = "Invoice ID is required."

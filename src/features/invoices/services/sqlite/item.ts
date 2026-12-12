@@ -1,65 +1,12 @@
 import { getDB } from "@/libs/db/database";
 import * as Crypto from "expo-crypto";
 import { businessInfo } from "@/constants/business";
-import { calculateInvoiceItemBase, calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
-import { InvoiceItem, InvoiceItemTax, NewInvoiceItem } from "../../types/item";
+import { calculateInvoiceItemBase } from "../../utils/calculators/invoiceItemSummary";
+import { InvoiceItem, InvoiceItemTax, NewInvoiceItem, NewInvoiceItemTax } from "../../types/item";
 import { Result } from "@/types/shared";
-import { validateInvoiceItem, validateInvoiceItemTax } from "../../utils/validators/item";
-import { toPaise } from "@/utils/money/convert";
+import { validateInvoiceItemInsertData, validateInvoiceItemTax } from "../../utils/validators/item";
 import { getInvoiceProperties } from "./shared";
-
-
-
-async function createInvoiceItem(
-  invoiceId: string,
-  item: InvoiceItemData,
-  taxes?: InvoiceItemTax
-) {
-  const db = await getDB();
-
-  const now = new Date().toISOString();
-
-  await db.withExclusiveTransactionAsync(async (txn) => {
-    // 1. Insert invoice item
-    const res = await txn.runAsync(
-      `INSERT INTO invoice_items (
-        id,
-        invoice_id,
-        name,
-        quantity,
-        rate,
-        created_at,
-        updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      item.id,
-      invoiceId,
-      item.name,
-      item.quantity,
-      item.rate,
-      now,
-      now
-    );
-
-    // 2. Get the generated invoice item ID
-    const invoiceItemId = res.lastInsertRowId;
-
-    // 3. Insert tax details when provided
-    if (taxes) {
-      await txn.runAsync(
-        `INSERT INTO invoice_item_taxes (
-          invoice_item_id,
-          hsn_sac_code,
-          rate_type,
-          tax_rate
-        ) VALUES (?, ?, ?, ?)`,
-        item.id,
-        taxes.hsn_sac_code,
-        taxes.rate_type,
-        taxes.tax_rate,
-      );
-    }
-  });
-}
+import { insertRow } from "@/libs/db/shared/insert";
 
 // Insert Invoice Item to an invoice
 export const insertInvoiceItem = async (
@@ -78,7 +25,7 @@ export const insertInvoiceItem = async (
   }
 
   // B. Invoice exists
-  const { invoice_type, is_igst, status, payment_status} = invoiceProperties.data;
+  const { invoice_type, status } = invoiceProperties.data;
   if (status !== "draft") {
     return {
       success: false,
@@ -104,29 +51,28 @@ export const insertInvoiceItem = async (
   
   // 4. Generate Insert Item Object
   const now = new Date().toISOString();
-  const invoiceItem: InvoiceItem = {
+  
+  const invoiceItem: NewInvoiceItem = {
     ...invoiceItemData,
-    rate: toPaise(invoiceItemData.rate),
+
+    // Calculated Fields
+    amount: amount,
+    amount_excluding_tax: amountExcludingTax,
+    discount_amount: itemDiscountAmount,
 
     // System Generated Fields
     id: Crypto.randomUUID(),
     business_id: businessInfo.code,
     invoice_id: invoiceId,
-    
-    // Calculated Fields
-    amount: amount,
-    amount_excluding_tax: amountExcludingTax,
-    discount_amount: itemDiscountAmount,
-    
+        
     created_at: now,
     updated_at: now,
     is_synced: false,
   };
 
-  // Validate Insert Invoice Item Object
-  const errors = validateInvoiceItem(invoiceItem);
+  // Validate Invoice Item Insert Data
+  const errors = validateInvoiceItemInsertData(invoiceItem);
   if (Object.keys(errors).length > 0) {
-    console.log('error', errors)
     return {
       success: false,
       error: {
@@ -138,14 +84,10 @@ export const insertInvoiceItem = async (
   }
 
   // 5. Prepare tax data
-  type NewInvoiceItemTax = Pick<
-    InvoiceItemTax,
-    "invoice_item_id" | "hsn_sac_code" | "rate_type" | "tax_rate" | "created_at" | "updated_at" | 'is_synced'
-  >;
-  let insertTaxData: NewInvoiceItemTax = {};
+  let invoiceItemTax: NewInvoiceItemTax | null = null;
 
   if(invoice_type === 'taxable') {
-    insertTaxData = {
+    invoiceItemTax = {
       invoice_item_id: invoiceItem.id,
       hsn_sac_code: hsn_sac_code,
       rate_type: rate_type,
@@ -156,7 +98,7 @@ export const insertInvoiceItem = async (
     };
 
     // Validate tax data
-    const taxErrors = validateInvoiceItemTax(insertTaxData);
+    const taxErrors = validateInvoiceItemTax(invoiceItemTax);
     if (Object.keys(taxErrors).length > 0) {
       return {
         success: false,
@@ -170,43 +112,23 @@ export const insertInvoiceItem = async (
   }
 
   // 6. DB operation - Insert Invoice Item & Invoice Item Tax (when invoice type is taxable)
-  const columns = Object.keys(invoiceItem);
-  const values = Object.values(invoiceItem);
-
-  const placeholders = values.map(() => "?").join(", ");
-
   try {
     await db.withExclusiveTransactionAsync(async (txn) => {
-      await txn.runAsync(
-        `
-        INSERT INTO invoice_items (${columns.join(", ")})
-        VALUES (${placeholders})
-        `,
-        values
-      )
+      await insertRow(txn, "invoice_items", invoiceItem);
 
-      if (invoice_type === 'taxable') {
-        const columns = Object.keys(insertTaxData);
-        const values = Object.values(insertTaxData);
-        const placeholders = values.map(() => '?').join(', ');
-        
-        await txn.runAsync(
-          `INSERT INTO invoice_item_taxes (${columns.join(', ')})
-          VALUES (${placeholders})`,
-          values
-        );
+      if (invoiceItemTax) {
+        await insertRow(txn, "invoice_item_taxes", invoiceItemTax);
       }
     })
 
     return {
-      success: true, 
+      success: true,
       data: invoiceItem 
     }
 
   } catch (error) {
-    console.log(error)
     return { 
-      success: false, 
+      success: false,
       error: {
         code: "DATABASE_ERROR",
         message: "Failed to add invoice item."
@@ -223,7 +145,7 @@ export const updateInvoiceItem = async () => {
 // Update Invoice items on invoice isssuing
 // export const updateInvoiceItems = async () => {
 //   const items = []
-//   // calculate invoice discount allocation  - pass subtotal, item summary
+//   // calculate invoice discount allocation - pass subtotal, item summary
 
 //   try {
 //     const db = await getDB();

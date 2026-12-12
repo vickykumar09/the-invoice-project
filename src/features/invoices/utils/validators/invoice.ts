@@ -1,45 +1,97 @@
 import { ValueType } from "@/types/shared";
-import { Invoice, InvoiceDiscount } from "../../types/invoice";
+import { Invoice, InvoiceDiscount, InvoicePaymentStatus, InvoiceStatus, InvoiceType } from "../../types/invoice";
+
+const validInvoiceTypes: InvoiceType[] = [
+  "none",
+  "taxable",
+  "exempt",
+];
+
+const invoiceStatuses: InvoiceStatus[] = [
+  "draft",
+  "cancelled",
+  "issued"
+]
+
+const invoicePaymentStatuses: InvoicePaymentStatus[] = [
+  "unpaid",
+  "partially_paid",
+  "paid"
+]
+
 
 export type InvoiceValidationErrors = Partial<
   Record<keyof Invoice, string>
 >
 
 export function validateInvoice(
-  invoice: Partial<Invoice>
+  invoice: Invoice
 ): InvoiceValidationErrors {
   const errors: InvoiceValidationErrors = {};
 
-  // Required fields
-  if (!invoice.id) {
+  const {
+    id,
+    business_id,
+    invoice_type,
+    is_igst,
+    invoice_number,
+    invoice_date,
+    status,
+    payment_status,
+    place_of_supply,
+    sales_channel,
+    handled_by,
+  } = invoice;
+
+  // Id, Business Id - Required
+  if(!id) {
     errors.id = "Item ID is required.";
+  }
+  if(!business_id) {
+    errors.business_id = "Business Id is required.";
+  }
+
+  // Invoice Type - Required + Allowed Value
+  if(!invoice_type) {
+    errors.invoice_type = "Invoice Type is Required";
+  } else if (!validInvoiceTypes.includes(invoice_type)) {
+    errors.invoice_type = "Invalid invoice type.";
+  }
+
+  // Is Igst - Required + Allowed Value
+  if(is_igst == null) {
+    errors.is_igst = "Is Igst is required";
+  }
+
+  // Invoice Number
+  // Invoice Date
+
+  // Invoice Status
+  if(!status) {
+    errors.status = "Invoice Status is Required";
+  } else if (!invoiceStatuses.includes(status)) {
+    errors.status = "Invalid invoice status.";
+  }
+
+  // Invoice Payment Status
+  if(!payment_status) {
+    errors.payment_status = "Invoice Payment Status is Required";
+  } else if (!invoicePaymentStatuses.includes(payment_status)) {
+    errors.payment_status = "Invalid invoice payment status.";
+  }
+
+  // Place of Supply, Sales Channel, Handled By - Required
+  if(!place_of_supply) {
+    errors.place_of_supply = "Place of supply is required.";
+  }
+  if(!sales_channel) {
+    errors.sales_channel = "Sales Channel is required";
+  }
+  if(!handled_by) {
+    errors.handled_by = "Handled By is required.";
   }
 
   return errors;
-}
-
-
-// cess Value Validator
-export const cessValueValidator = (
-  type: ValueType,
-  value: string
-): string | null => {
-  const numValue = Number(value)
-  switch(type) {
-    case 'percentage':
-      if(numValue > 100) {
-        return 'Cess Percentage can be maximum 100'
-      }
-      break;
-    
-    case 'fixed':
-      if(numValue < 0) {
-        return 'Cess value cannot be negative'
-      }
-      break;
-  }
-
-  return null;
 }
 
 

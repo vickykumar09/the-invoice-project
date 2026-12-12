@@ -13,6 +13,7 @@ import { getInvoiceCustomer } from "./customer";
 import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
 import { SQLiteDatabase } from "expo-sqlite";
 import { getInvoiceProperties } from "./shared";
+import { insertRow } from "@/libs/db/shared/insert";
 
 // ------ Create Invoice ------ //
 export const createInvoice = async (
@@ -53,20 +54,9 @@ export const createInvoice = async (
   }
 
   // 4. DB operation
-  const columns = Object.keys(invoice);
-  const values = Object.values(invoice);
-
-  const placeholders = values.map(() => "?").join(", ");
-
   try {
     const db = await getDB();
-    await db.runAsync(
-      `
-      INSERT INTO invoices (${columns.join(", ")})
-      VALUES (${placeholders})
-      `,
-      values
-    );
+    await insertRow(db, "invoices", invoice)
 
     return {
       success: true,

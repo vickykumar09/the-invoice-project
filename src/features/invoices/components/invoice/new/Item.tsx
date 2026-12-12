@@ -4,7 +4,7 @@ import ModalHeader from "@/components/headers/ModalHeader";
 import { gray, orange, rose } from "@/constants/color-palettes";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";
 import { InvoiceType } from "@/features/invoices/types/invoice";
-import { InvoiceItem, InvoiceItemTax } from "@/features/invoices/types/item";
+import { InvoiceItem, InvoiceItemForm, InvoiceItemTax } from "@/features/invoices/types/item";
 import { calculateInvoiceItemSummary } from "@/features/invoices/utils/calculators/invoiceItemSummary";
 import Form from "@/form/Form";
 import { FormController } from "@/form/types";
@@ -20,8 +20,7 @@ import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { insertInvoiceItem } from "@/features/invoices/services/sqlite/item";
 import InvoiceItemSummary from "../view-only/ItemSummary";
 import { validateForm } from "@/form/validators/form";
-import { toInvoiceInsert } from "@/features/invoices/utils/mappers";
-import { normalizeBooleanString } from "@/form/utils/normalize";
+import { toInvoiceItemInsert } from "@/features/invoices/utils/mappers";
 
 type Props = {
   invoice_id: string;
@@ -63,18 +62,18 @@ export default function InvoiceItemComponent({
       : [...INVOICE_ITEM_CORE_FIELDS, ...INVOICE_ITEM_DISCOUNT_FIELDS]
     
     // 1. Validate form values
-    const formErrors = validateForm<InvoiceItem>(data, FIELDS);
+    const formErrors = validateForm<InvoiceItem & InvoiceItemTax>(data, FIELDS);
     if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
       return;
     }
 
     // 2. Convert form values to database insert values
-    const insertData = toInvoiceInsert(data);
+    const insertData = toInvoiceItemInsert(data);
 
     // 3. Send database-ready data to SQLite
     try {
-      const res = await insertInvoiceItem(invoice_id, data)
+      const res = await insertInvoiceItem(invoice_id, insertData)
       if (!res.success) {
         if (res.error.code === "VALIDATION_ERROR") {
           setErrors(res.error.fields ?? {});
@@ -98,7 +97,7 @@ export default function InvoiceItemComponent({
   const renderFooter = ({
     data,
     setErrors
-  }: FormController<InvoiceItem>) => {
+  }: FormController<InvoiceItemForm>) => {
     // First convert the form values to db types with toInsert invoice before sending to calculator
     console.log('data', data)
     const summary = calculateInvoiceItemSummary(data);
