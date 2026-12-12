@@ -1,5 +1,4 @@
-import { ValueType } from "@/types/shared";
-import { Invoice, InvoiceDiscount, InvoicePaymentStatus, InvoiceStatus, InvoiceType } from "../../types/invoice";
+import { InvoiceDiscount, InvoicePaymentStatus, InvoiceStatus, InvoiceType, NewInvoice } from "../../types/invoice";
 
 const validInvoiceTypes: InvoiceType[] = [
   "none",
@@ -21,11 +20,11 @@ const invoicePaymentStatuses: InvoicePaymentStatus[] = [
 
 
 export type InvoiceValidationErrors = Partial<
-  Record<keyof Invoice, string>
+  Record<keyof NewInvoice, string>
 >
 
-export function validateInvoice(
-  invoice: Invoice
+export function validateInvoiceCreateData(
+  invoice: NewInvoice
 ): InvoiceValidationErrors {
   const errors: InvoiceValidationErrors = {};
 
@@ -64,7 +63,11 @@ export function validateInvoice(
   }
 
   // Invoice Number
+
   // Invoice Date
+  if(!invoice_date) {
+    errors.invoice_date = "Invoice Date is Required";
+  }
 
   // Invoice Status
   if(!status) {

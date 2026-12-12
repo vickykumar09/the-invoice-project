@@ -35,7 +35,8 @@ export const INVOICE_SCHEMA = `
     sales_channel TEXT NOT NULL,
     handled_by TEXT NOT NULL,
     
-    subtotal INTEGER NOT NULL DEFAULT 0,
+    subtotal INTEGER NOT NULL DEFAULT 0
+      CHECK(subtotal >= 0),
     item_discounts_total INTEGER NOT NULL DEFAULT 0,
 
     invoice_discount_type TEXT NOT NULL DEFAULT 'none'
@@ -47,9 +48,10 @@ export const INVOICE_SCHEMA = `
       CHECK(round_off_mode IN ('none', 'up', 'down')),
     round_off_amount INTEGER NOT NULL DEFAULT 0,
 
-    grand_total INTEGER NOT NULL DEFAULT 0,
+    grand_total INTEGER NOT NULL DEFAULT 0
+      CHECK(grand_total >= 0),
     paid_total INTEGER NOT NULL DEFAULT 0,
-
+      
     payment_due_date TEXT,
     internal_note TEXT,
     
@@ -61,7 +63,88 @@ export const INVOICE_SCHEMA = `
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
-    UNIQUE(business_id, invoice_number)
+    -- TABLE CONSTRAINTS
+    UNIQUE(business_id, invoice_number),
+
+    -- Ensures total item discounts do not exceed the subtotal.
+    CHECK (
+      item_discounts_total >= 0
+      AND item_discounts_total <= subtotal
+    ),
+
+    -- Ensures invoice discount type, value, and amount remain consistent.
+    CHECK (
+      invoice_discount_value >= 0
+      AND invoice_discount_amount >= 0
+      AND invoice_discount_amount <= subtotal - item_discounts_total
+      AND (
+        (
+          invoice_discount_type = 'none'
+          AND invoice_discount_value = 0
+          AND invoice_discount_amount = 0
+        )
+        OR
+        (
+          invoice_discount_type = 'percentage'
+          AND invoice_discount_value <= 10000
+        )
+        OR
+        (
+          invoice_discount_type = 'fixed'
+        )
+      )
+    ),
+    
+    -- Ensures invoice round-off mode and amount remain consistent.
+    CHECK(
+      round_off_amount >= 0
+      AND (
+        (round_off_mode = 'none' AND round_off_amount = 0)
+        OR
+        (round_off_mode IN ('up', 'down'))
+      )
+    ),
+
+    -- Ensures paid total, grand total and payment status remain consistent.
+    CHECK (
+      paid_total >= 0
+      AND paid_total <= grand_total
+      AND (
+        status = 'draft'
+        OR grand_total > 0
+        OR payment_status = 'paid'
+      )
+      AND (
+        status != 'draft'
+        OR (payment_status = 'unpaid' AND paid_total = 0)
+      )
+      AND (
+        (payment_status = 'unpaid' AND paid_total = 0)
+        OR
+        (
+          payment_status = 'partially_paid'
+          AND paid_total > 0
+          AND paid_total < grand_total
+        )
+        OR
+        (payment_status = 'paid')
+      )
+    ),
+
+    -- Ensures invoice status and lifecycle timestamps remain consistent.
+    CHECK (
+      (status = 'draft' AND issued_at IS NULL AND cancelled_at IS NULL)
+      OR
+      (status = 'issued' AND issued_at IS NOT NULL AND cancelled_at IS NULL)
+      OR
+      (
+        status = 'cancelled'
+        AND issued_at IS NOT NULL
+        AND cancelled_at IS NOT NULL
+        AND payment_status = 'unpaid'
+        AND paid_total = 0
+      )
+    )
   );
 `;
 
@@ -69,11 +152,14 @@ export const INVOICE_TAX_SCHEMA = `
   CREATE TABLE IF NOT EXISTS invoice_tax (
     invoice_id TEXT PRIMARY KEY,
 
-    taxable_total INTEGER NOT NULL DEFAULT 0,
-
-    cgst_total INTEGER NOT NULL DEFAULT 0,
-    sgst_total INTEGER NOT NULL DEFAULT 0,
-    igst_total INTEGER NOT NULL DEFAULT 0,
+    taxable_total INTEGER NOT NULL DEFAULT 0
+      CHECK(taxable_total >= 0),
+    cgst_total INTEGER NOT NULL DEFAULT 0
+      CHECK(cgst_total >= 0),
+    sgst_total INTEGER NOT NULL DEFAULT 0
+      CHECK(sgst_total >= 0),
+    igst_total INTEGER NOT NULL DEFAULT 0
+      CHECK(igst_total >= 0),
 
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
@@ -81,6 +167,13 @@ export const INVOICE_TAX_SCHEMA = `
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
 
+    -- Ensures IGST and CGST/SGST cannot coexist.
+    CHECK (
+      igst_total = 0
+      OR (cgst_total = 0 AND sgst_total = 0)
+    ),
+
+    -- FOREIGN KEY CONSTRAINTS
     FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
   );
 `;

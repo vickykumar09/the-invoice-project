@@ -3,17 +3,15 @@ import * as Crypto from "expo-crypto";
 import { businessInfo } from "@/constants/business";
 import { calculateInvoiceSummary } from "../../utils/calculators/invoiceSummary";
 import { Result } from "@/types/shared";
-import { validateInvoice } from "../../utils/validators/invoice";
 import { FetchFnParams } from "@/hooks/usePagination";
 import { Invoice, InvoicePaymentStatus, InvoiceStatus, InvoiceType, NewInvoice } from "../../types/invoice";
 import { InvoiceItem } from "../../types/item";
 import { InvoiceCardData } from "../../types";
 import { getInvoiceItems } from "./item";
 import { getInvoiceCustomer } from "./customer";
-import { calculateInvoiceItemSummary } from "../../utils/calculators/invoiceItemSummary";
-import { SQLiteDatabase } from "expo-sqlite";
 import { getInvoiceProperties } from "./shared";
 import { insertRow } from "@/libs/db/shared/insert";
+import { validateInvoiceCreateData } from "../../utils/validators/invoice";
 
 // ------ Create Invoice ------ //
 export const createInvoice = async (
@@ -25,7 +23,7 @@ export const createInvoice = async (
   const isSameState = insertData.place_of_supply === businessInfo.address.state_code;
   
   // 2. Generate Insert Item Object
-  const invoice: Partial<Invoice> = {
+  const invoice: NewInvoice = {
     ...insertData,
     id: Crypto.randomUUID(),
     business_id: businessInfo.code,
@@ -39,9 +37,7 @@ export const createInvoice = async (
   };
 
   // 3. Validate Insert Item Object
-  const errors = validateInvoice(invoice);
-  console.log(errors)
-
+  const errors = validateInvoiceCreateData(invoice);
   if (Object.keys(errors).length > 0) {
     return {
       success: false,

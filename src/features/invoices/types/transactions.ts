@@ -1,10 +1,10 @@
-type InvoiceChildEntity = {
+export type InvoiceChildEntity = {
   id: string;
   business_id: string;
   invoice_id: string;
 };
 
-type InvoiceMetaEntity = {
+export type InvoiceMetaEntity = {
   created_at: string;
   updated_at: string;
   is_synced: boolean;

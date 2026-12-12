@@ -1,4 +1,6 @@
 import { ValueType } from "@/types/shared"
+import { InvoiceCustomerData } from "./customer"
+import { InvoiceChildEntity, InvoiceMetaEntity } from "./transactions"
 
 // ------ BASE TYPES ------
 export type InvoiceType = 
@@ -22,7 +24,7 @@ export type InvoiceRoundOffMode =
   | 'down'
 
 
-// ------ SQLite DB Table Types ------ //
+// ------ INVOICE DB ------ //
 export type Invoice = {
   id: string;
   business_id: string;
@@ -63,8 +65,10 @@ export type Invoice = {
   is_synced: boolean;
 }
 
+// ------ INVOICE TAX DB ------ //
 export type InvoiceTax = {
   invoice_id: string;
+  
   taxable_total: number;
   cgst_total: number;
   sgst_total: number;
@@ -76,6 +80,24 @@ export type InvoiceTax = {
   is_synced: boolean;
 } 
 
+// ------ NEW INVOICE CREATE DATA ------ //
+export type NewInvoice = Pick<
+  Invoice,
+  | 'id'
+  | 'business_id'
+  | 'invoice_type'
+  | 'is_igst'
+  | 'invoice_number'
+  | 'invoice_date'
+  | 'status'
+  | 'payment_status'
+  | 'place_of_supply'
+  | 'sales_channel'
+  | 'handled_by'
+  | 'created_at'
+  | 'updated_at'
+  | 'is_synced'
+>
 
 // ------ Derived Types ------ //
 export type InvoiceInfoProps = Pick<
@@ -134,4 +156,92 @@ export type InvoiceSummary = Pick<
   | 'cess_total'
 >
 
-export type NewInvoice = InvoiceInfoProps & InvoiceDetailsProps
+
+// ------ INVOICE DISPATCH ------ //
+
+export type InvoiceActivityTypes =
+  | 'invoice_created'
+  | 'invoice_issued'
+  | 'invoice_cancelled'
+  | 'payment_received'
+  | 'credit_note_issued'
+  | 'debit_note_issued'
+  | 'refund_processed'
+  | 'review_added'
+  | 'invoice_downloaded'
+  | 'invoice_shared'
+  | 'status_changed'
+
+
+
+export type InvoiceDispatch = 
+  InvoiceChildEntity &
+  InvoiceMetaEntity & {
+  transport_mode:
+    | 'road'
+    | 'rail'
+    | 'air'
+    | 'sea'
+    | 'courier'
+    | 'other'
+
+  transporter_name: string;
+  vehicle_number: string;
+  transport_document_number: string;
+  eway_bill_number: string;
+
+  dispatch_date: string;
+  expected_delivery_date: string;
+
+  remarks: string;
+
+  created_at: string;
+  updated_at: string;
+  is_synced: boolean;
+}
+
+
+
+export type InvoiceFeedback = 
+  InvoiceChildEntity & {
+  rating: number;
+  comment: string;
+  reviewed_at: string;
+}
+
+export type InvoiceActivity = 
+  InvoiceChildEntity & {
+  type: InvoiceActivityTypes;
+  title: string;
+  description: string;
+  created_at: string;
+}
+
+
+// ------ UI TYPES ------ //
+export type InvoiceCardData = Pick<
+  Invoice & 
+  InvoiceCustomerData,
+  | "id"
+  | "bill_to_name"
+  | "grand_total"
+  | "created_at"
+  | "status"
+>
+
+export type InvoiceHeroProps = Pick<
+  Invoice & 
+  InvoiceCustomerData,
+  | 'bill_to_name'
+  | 'invoice_number'
+  | 'grand_total'
+  | 'created_at'
+  | 'status'
+>
+
+export type MonthlyAnalyticsCardProps = {
+  monthKey: string;
+  monthLabel: string;
+  totalInvoices: number;
+  totalAmount: number;
+};

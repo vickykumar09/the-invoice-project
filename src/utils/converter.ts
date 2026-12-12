@@ -1,3 +1,4 @@
+import { InvoiceRoundOffMode } from "@/features/invoices/types/invoice";
 import { ItemType, RateType, ValueType } from "@/types/shared";
 
 export function toNumber(
@@ -30,6 +31,16 @@ export function toValueType(
   value: string
 ): ValueType {
   if (value === "none" || value === "percentage" || value === "fixed") {
+    return value;
+  }
+
+  throw new Error(`Invalid rate type: ${value}`);
+}
+
+export function toRoundOffMode(
+  value: string
+): InvoiceRoundOffMode {
+  if (value === "none" || value === "up" || value === "down") {
     return value;
   }
 

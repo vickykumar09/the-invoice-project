@@ -50,18 +50,13 @@ export const ITEM_SCHEMA = `
     updated_at TEXT NOT NULL,
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
-
+    
+    -- TABLE CONSTRAINTS
     UNIQUE(business_id, name),
-    UNIQUE(business_id, item_code),
-    UNIQUE(business_id, bar_code),
 
-    FOREIGN KEY (category_id)
-      REFERENCES categories(id)
-      ON DELETE RESTRICT,
-
-    FOREIGN KEY (measure_unit_id)
-      REFERENCES measure_units(id)
-      ON DELETE RESTRICT
+    -- FOREIGN KEY CONSTRAINTS
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+    FOREIGN KEY (measure_unit_id) REFERENCES measure_units(id) ON DELETE RESTRICT
   );
 `
 
