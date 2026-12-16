@@ -1,17 +1,17 @@
 import { getDB } from "@/libs/db/database";
 import * as Crypto from "expo-crypto";
 import { businessInfo } from "@/constants/business";
-import { calculateInvoiceSummary } from "../../utils/calculators/invoiceSummary";
+import { calculateInvoiceSummary } from "../../shared/utils/calculators/invoiceSummary";
 import { Result } from "@/types/shared";
 import { FetchFnParams } from "@/hooks/usePagination";
 import { Invoice, InvoicePaymentStatus, InvoiceStatus, InvoiceType, NewInvoice } from "../../types/invoice";
-import { InvoiceItem } from "../../types/item";
+import { InvoiceItem } from "../../invoice-item/types";
 import { InvoiceCardData } from "../../types";
 import { getInvoiceItems } from "./item";
 import { getInvoiceCustomer } from "./customer";
 import { getInvoiceProperties } from "./shared";
 import { insertRow } from "@/libs/db/shared/insert";
-import { validateInvoiceCreateData } from "../../utils/validators/invoice";
+import { validateInvoiceCreateData } from "../../shared/utils/validators/invoice";
 
 // ------ Create Invoice ------ //
 export const createInvoice = async (

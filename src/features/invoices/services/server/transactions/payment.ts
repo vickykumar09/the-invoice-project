@@ -5,7 +5,7 @@
  *  - Maintains payment records and ensures payment-related validations are handled by the server.
  */
 
-import { validateInvoicePayment } from "@/features/invoices/utils/validators/transactions";
+import { validateInvoicePayment } from "@/features/invoices/invoice-transactions/utils/validator";
 import { supabase } from "@/libs/api/supabase";
 
 export const insertInvoicePayment = async(

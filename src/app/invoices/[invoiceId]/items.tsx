@@ -8,10 +8,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { InvoiceHero } from "@/features/invoices/components/InvoiceHero";
+import { InvoiceHero } from "@/features/invoices/shared/components/InvoiceHero";
 
-import InvoiceItems from "@/features/invoices/components/invoice/Items";
-import { InvoiceItemRow } from "@/features/invoices/components/rows/InvoiceItem";
+import InvoiceItems from "@/features/invoices/shared/components/invoice/Items";
+import { InvoiceItemRow } from "@/features/invoices/invoice-item/components/Row";
 import { getInvoiceItems } from "@/features/invoices/services/sqlite/item";
 
 export default function InvoiceItemsScreen() {

@@ -2,7 +2,7 @@ import Separator from "@/components/flatlist/ItemSeparator";
 import ListEmpty from "@/components/flatlist/ListEmpty";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { gray, green } from "@/constants/color-palettes";
-import { InvoiceHero } from "@/features/invoices/components/InvoiceHero";
+import { InvoiceHero } from "@/features/invoices/shared/components/InvoiceHero";
 import { InvoicePayment } from "@/features/invoices/types";
 import globalStyles from "@/styles/globalStyles";
 import { useLocalSearchParams, useRouter } from "expo-router";

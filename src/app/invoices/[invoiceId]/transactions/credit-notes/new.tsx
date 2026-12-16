@@ -1,10 +1,10 @@
 import Separator from "@/components/flatlist/ItemSeparator";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { gray, green, orange } from "@/constants/color-palettes";
-import { InvoiceHero } from "@/features/invoices/components/InvoiceHero";
-import { InvoiceItemRow } from "@/features/invoices/components/rows/InvoiceItem";
+import { InvoiceHero } from "@/features/invoices/shared/components/InvoiceHero";
+import { InvoiceItemRow } from "@/features/invoices/invoice-item/components/Row";
 import { getInvoiceItems } from "@/features/invoices/services/sqlite/item";
-import { InvoiceItem } from "@/features/invoices/types/item";
+import { InvoiceItem } from "@/features/invoices/invoice-item/types";
 import globalStyles from "@/styles/globalStyles";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";

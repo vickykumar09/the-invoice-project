@@ -2,8 +2,8 @@ import { getDB } from "@/libs/db/database";
 import * as Crypto from "expo-crypto";
 import { businessInfo } from "@/constants/business";
 import { Result } from "@/types/shared";
-import { InvoicePayment } from "@/features/invoices/types/transactions";
-import { validateInvoicePayment } from "@/features/invoices/utils/validators/transactions";
+import { InvoicePayment } from "@/features/invoices/invoice-transactions/types";
+import { validateInvoicePayment } from "@/features/invoices/invoice-transactions/utils/validator";
 
 
 // Get Payments of an invoice

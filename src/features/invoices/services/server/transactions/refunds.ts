@@ -1,4 +1,4 @@
-import { InvoiceRefund } from "@/features/invoices/types/transactions";
+import { InvoiceRefund } from "@/features/invoices/invoice-transactions/types";
 import { supabase } from "@/libs/api/supabase";
 import { Result } from "@/types/shared";
 

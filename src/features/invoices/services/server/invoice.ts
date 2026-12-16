@@ -1,8 +1,8 @@
 import { Alert } from "react-native";
 import { supabase } from "@/libs/api/supabase";
 import { Invoice, InvoiceTax } from "../../types/invoice";
-import { InvoiceCustomerData } from "../../types/customer";
-import { InvoiceItem, InvoiceItemTax } from "../../types/item";
+import { InvoiceCustomerData } from "../../invoice-item/types";
+import { InvoiceItem, InvoiceItemTax } from "../../invoice-item/types";
 
 // Fetch all invoices associated with this business
 export const fetchAllInvoices = async (id: string) => {

@@ -9,18 +9,18 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Separator from "@/components/flatlist/ItemSeparator";
 
 // Invoice
-import { InvoiceHero } from "@/features/invoices/components/InvoiceHero";
-import { PaymentRow } from "@/features/invoices/components/rows/Payment";
+import { InvoiceHero } from "@/features/invoices/shared/components/InvoiceHero";
+import { PaymentRow } from "@/features/invoices/invoice-transactions/components/rows/Payment";
 
 import ListEmpty from "@/components/flatlist/ListEmpty";
 import { blue, gray, rose } from "@/constants/color-palettes";
 import { getInvoicePayments } from "@/features/invoices/services/sqlite/transactions/payment";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
-import NewPaymentComponent from "@/features/invoices/components/invoice/transactions/Payment";
+import NewPaymentComponent from "@/features/invoices/invoice-transactions/components/create/Payment";
 import TextLink from "@/components/ui/TextLink";
 import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
-import { InvoicePayment } from "@/features/invoices/types/transactions";
+import { InvoicePayment } from "@/features/invoices/invoice-transactions/types";
 import { createTable, fetchTableColumnsInfo } from "@/utils/system/storage";
 import { INVOICE_PAYMENT_SCHEMA } from "@/libs/db/schemas/invoice";
 

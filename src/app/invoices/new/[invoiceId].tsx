@@ -12,28 +12,28 @@ import TextLink from "@/components/ui/TextLink";
 import ActionBtn from "@/components/ui/buttons/ActionBtn";
 
 import { blue, gray, orange, red, rose } from "@/constants/color-palettes";
-import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
-import InvoiceInfo from "@/features/invoices/components/invoice/view-only/Info";
-import InvoiceDiscount from "@/features/invoices/components/invoice/new/Discount";
-import InvoiceRoundOff from "@/features/invoices/components/invoice/new/RoundOff";
-import InvoiceItems from "@/features/invoices/components/invoice/Items";
+import InvoiceCustomer from "@/features/invoices/invoice-customer/components/Details";
+import InvoiceInfo from "@/features/invoices/invoice/components/Info";
+import InvoiceDiscount from "@/features/invoices/invoice-adjustments/components/create/Discount";
+import InvoiceRoundOff from "@/features/invoices/invoice-adjustments/components/create/RoundOff";
+import InvoiceItems from "@/features/invoices/shared/components/invoice/Items";
 import InvoiceMeta from "@/features/invoices/components/invoice/view-only/Meta";
-import InvoiceSummaryComponent from "@/features/invoices/components/invoice/Summary";
-import InvoiceCustomerFormComponent from "@/features/invoices/components/invoice/new/Customer";
-import InvoiceItemComponent from "@/features/invoices/components/invoice/new/Item";
-import { InvoiceItemRow } from "@/features/invoices/components/rows/InvoiceItem";
-import { INVOICE_TYPE_DETAILS } from "@/features/invoices/constants/invoice-types";
+import InvoiceSummaryComponent from "@/features/invoices/invoice/components/Summary";
+import InvoiceCustomerFormComponent from "@/features/invoices/invoice-customer/components/Create";
+import InvoiceItemComponent from "@/features/invoices/invoice-item/components/Create";
+import { InvoiceItemRow } from "@/features/invoices/invoice-item/components/Row";
+import { INVOICE_TYPE_DETAILS } from "@/features/invoices/shared/constants/invoice-types";
 import { getInvoiceCustomer } from "@/features/invoices/services/sqlite/customer";
 import { deleteInvoice, getInvoice, issueInvoice } from "@/features/invoices/services/sqlite/invoice";
 import { getInvoiceItems } from "@/features/invoices/services/sqlite/item";
 import { InvoiceCustomerDisplay } from "@/features/invoices/types/customer";
 import { Invoice } from "@/features/invoices/types/invoice";
-import { InvoiceItem } from "@/features/invoices/types/item";
-import { calculateInvoiceSummary } from "@/features/invoices/utils/calculators/invoiceSummary";
+import { InvoiceItem } from "@/features/invoices/invoice-item/types";
+import { calculateInvoiceSummary } from "@/features/invoices/shared/utils/calculators/invoiceSummary";
 import { mapInvoice } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
 import { confirmDelete, showError, showSuccess } from "@/utils/alerts";
-import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
+import InvoiceDetails from "@/features/invoices/invoice/components/Details";
 
 // Check Invoice Id existence
 // Check Invoice Status === 'draft'

@@ -1,6 +1,6 @@
 import { getDB } from "@/libs/db/database";
 import { InvoiceDiscount, InvoiceRoundOffMode } from "../../types/invoice";
-import { validateDiscount } from "../../utils/validators/invoice";
+import { validateDiscount } from "../../shared/utils/validators/invoice";
 import { Result } from "@/types/shared";
 
 // ------ Update Invoice Discount ------ //

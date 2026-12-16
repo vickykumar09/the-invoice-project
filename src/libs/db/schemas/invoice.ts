@@ -3,7 +3,6 @@
  * A tables.ts file is a clean, centralized place to store all your CREATE TABLE statements, separate from the migration logic.
  * It keeps your project organized and readable.
  * You then import these table definitions inside migrations.ts.
- *
  */
 
 /**
@@ -256,7 +255,8 @@ export const INVOICE_ITEM_SCHEMA = `
     
     is_synced INTEGER NOT NULL DEFAULT 0
       CHECK (is_synced IN (0, 1)),
-
+    
+    -- FOREIGN CONSTRAINTS
     FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
     FOREIGN KEY (item_id) REFERENCE items(id)
     FOREIGN KEY (measure_unit_id) REFERENCES measure_units(id)

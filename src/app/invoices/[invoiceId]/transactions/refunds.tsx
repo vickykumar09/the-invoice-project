@@ -2,7 +2,7 @@ import ListEmpty from "@/components/flatlist/ListEmpty";
 import ListFooter from "@/components/flatlist/ListFooter";
 import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
 import { gray } from "@/constants/color-palettes";
-import { InvoiceHero } from "@/features/invoices/components/InvoiceHero";
+import { InvoiceHero } from "@/features/invoices/shared/components/InvoiceHero";
 import { getInvoiceRefunds } from "@/features/invoices/services/sqlite/transactions/refund";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";

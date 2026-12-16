@@ -14,25 +14,25 @@ import TextLink from "@/components/ui/TextLink";
 
 // Constants
 import { blue, gray, orange, red, rose } from "@/constants/color-palettes";
-import InvoiceCustomer from "@/features/invoices/components/invoice/view-only/Customer";
-import InvoiceFeedback from "@/features/invoices/components/invoice/Feedback";
-import InvoiceInfo from "@/features/invoices/components/invoice/view-only/Info";
-import InvoiceInternalNote from "@/features/invoices/components/invoice/InternalNote";
-import InvoicePDFActions from "@/features/invoices/components/invoice/InvoicePDFActions";
+import InvoiceCustomer from "@/features/invoices/invoice-customer/components/Details";
+import InvoiceFeedback from "@/features/invoices/shared/components/invoice/Feedback";
+import InvoiceInfo from "@/features/invoices/invoice/components/Info";
+import InvoiceInternalNote from "@/features/invoices/invoice/components/InternalNote";
+import InvoicePDFActions from "@/features/invoices/shared/components/invoice/InvoicePDFActions";
 import InvoiceMeta from "@/features/invoices/components/invoice/view-only/Meta";
-import InvoicePaymentDue from "@/features/invoices/components/invoice/PaymentDue";
-import InvoiceSummaryComponent from "@/features/invoices/components/invoice/Summary";
-import { InvoiceItemRow } from "@/features/invoices/components/rows/InvoiceItem";
-import { INVOICE_TYPE_DETAILS } from "@/features/invoices/constants/invoice-types";
+import InvoicePaymentDue from "@/features/invoices/invoice/components/PaymentDue";
+import InvoiceSummaryComponent from "@/features/invoices/invoice/components/Summary";
+import { InvoiceItemRow } from "@/features/invoices/invoice-item/components/Row";
+import { INVOICE_TYPE_DETAILS } from "@/features/invoices/shared/constants/invoice-types";
 import { getInvoiceCustomer } from "@/features/invoices/services/sqlite/customer";
 import { getInvoice } from "@/features/invoices/services/sqlite/invoice";
 import { getFirstFiveInvoiceItems } from "@/features/invoices/services/sqlite/item";
 import { InvoiceCustomerDisplay } from "@/features/invoices/types/customer";
 import { Invoice } from "@/features/invoices/types/invoice";
-import { InvoiceItem } from "@/features/invoices/types/item";
+import { InvoiceItem } from "@/features/invoices/invoice-item/types";
 import { mapInvoice, mapInvoiceToSummary } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
-import InvoiceDetails from "@/features/invoices/components/invoice/view-only/Details";
+import InvoiceDetails from "@/features/invoices/invoice/components/Details";
 
 export default function InvoiceScreen() {
   const router = useRouter();

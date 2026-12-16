@@ -11,9 +11,9 @@ import ActionBtn from "@/components/ui/buttons/ActionBtn";
 
 // Constants
 import { gray, green, rose } from "@/constants/color-palettes";
-import { INITIAL_INVOICE_STATE } from "@/features/invoices/constants/initial-states/invoice";
-import { invoiceFormRenderer } from "@/features/invoices/constants/invoice-form-render";
-import { INVOICE_TYPE_DETAILS } from "@/features/invoices/constants/invoice-types";
+import { INITIAL_INVOICE_STATE } from "@/features/invoices/invoice/constants/initial-state";
+import { invoiceFormRenderer } from "@/features/invoices/invoice/constants/renderer";
+import { INVOICE_TYPE_DETAILS } from "@/features/invoices/shared/constants/invoice-types";
 
 // Types
 import { FormController, FormErrors, FormValues } from "@/form/types";
@@ -25,7 +25,7 @@ import { useConfirmBack } from "@/hooks/useConfirmBack";
 
 import Form from "@/form/Form";
 import FormGuidelines from "@/components/common/FormGuidelines";
-import { INVOICE_INFO_FIELDS, INVOICE_INFO_GUIDELINES } from "@/features/invoices/constants/form-fields/info";
+import { INVOICE_INFO_FIELDS, INVOICE_INFO_GUIDELINES } from "@/features/invoices/invoice/constants/fields";
 import { InvoiceType, NewInvoice } from "@/features/invoices/types/invoice";
 import { validateForm } from "@/form/validators/form";
 import globalStyles from "@/styles/globalStyles";

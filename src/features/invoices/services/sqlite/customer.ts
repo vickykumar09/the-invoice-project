@@ -1,7 +1,7 @@
 import { getDB } from "@/libs/db/database";
 import { Result } from "@/types/shared";
-import { InvoiceCustomerData, InvoiceCustomerDisplay, InvoiceCustomerForm } from "../../types/customer";
-import { validateCustomer } from "../../utils/validators/customer";
+import { InvoiceCustomerData, InvoiceCustomerDisplay, InvoiceCustomerForm } from "../../invoice-item/types";
+import { validateCustomer } from "../../shared/utils/validators/customer";
 
 // Insert or Update invoice customer data
 export const upsertInvoiceCustomer = async (
