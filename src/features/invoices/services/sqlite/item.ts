@@ -4,9 +4,9 @@ import { businessInfo } from "@/constants/business";
 import { calculateInvoiceItemBase } from "../../shared/utils/calculators/invoiceItemSummary";
 import { InvoiceItem, InvoiceItemTax, NewInvoiceItem, NewInvoiceItemTax } from "../../invoice-item/types";
 import { Result } from "@/types/shared";
-import { validateInvoiceItemInsertData, validateInvoiceItemTax } from "../../shared/utils/validators/item";
 import { getInvoiceProperties } from "./shared";
 import { insertRow } from "@/libs/db/shared/insert";
+import { validateInvoiceItemInsertData, validateInvoiceItemTax } from "../../invoice-item/utils/validator";
 
 // Insert Invoice Item to an invoice
 export const insertInvoiceItem = async (

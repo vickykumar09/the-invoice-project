@@ -3,8 +3,7 @@ import FormGuidelines from "@/components/common/FormGuidelines";
 import ModalHeader from "@/components/headers/ModalHeader";
 import { gray, orange, rose } from "@/constants/color-palettes";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";
-import { InvoiceType } from "@/features/invoices/types/invoice";
-import { InvoiceItem, InvoiceItemForm, InvoiceItemTax } from "@/features/invoices/invoice-item/types";
+import { InvoiceItem, InvoiceItemFormData, InvoiceItemTax } from "@/features/invoices/invoice-item/types";
 import { calculateInvoiceItemSummary } from "@/features/invoices/shared/utils/calculators/invoiceItemSummary";
 import Form from "@/form/Form";
 import { FormController } from "@/form/types";
@@ -20,7 +19,8 @@ import ActionBtn from "@/components/ui/buttons/ActionBtn";
 import { insertInvoiceItem } from "@/features/invoices/services/sqlite/item";
 import InvoiceItemSummary from "./ItemSummary";
 import { validateForm } from "@/form/validators/form";
-import { toInvoiceItemInsert } from "@/features/invoices/utils/mappers";
+import { toInvoiceItemInsert } from "../utils/mapper";
+import { InvoiceType } from "../../invoice/types";
 
 type Props = {
   invoice_id: string;
@@ -97,7 +97,7 @@ export default function InvoiceItemComponent({
   const renderFooter = ({
     data,
     setErrors
-  }: FormController<InvoiceItemForm>) => {
+  }: FormController<InvoiceItemFormData>) => {
     // First convert the form values to db types with toInsert invoice before sending to calculator
     console.log('data', data)
     const summary = calculateInvoiceItemSummary(data);

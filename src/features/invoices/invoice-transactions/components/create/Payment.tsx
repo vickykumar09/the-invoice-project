@@ -1,11 +1,8 @@
 import ModalHeader from "@/components/headers/ModalHeader";
 import { rose } from "@/constants/color-palettes";
-import { PAYMENT_FORM_FIELDS } from "@/features/invoices/constants/form-fields/transactions/payment";
-import { INITIAL_INVOICE_PAYMENT_STATE } from "@/features/invoices/constants/initial-states/payment";
 import modalStyle from "@/styles/modalStyles";
 import { Feather, FontAwesome6 } from "@expo/vector-icons";
 import { Modal, ScrollView, Text, View } from "react-native";
-import { InvoicePayment } from "../../../types";
 
 import FormGuidelines from "@/components/common/FormGuidelines";
 import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer";
@@ -13,6 +10,9 @@ import Form from "@/form/Form";
 import { useModal } from "@/hooks/useModal";
 import { confirmDiscard } from "@/utils/alerts";
 import IconBtn from "@/components/IconBtn";
+import { InvoicePayment } from "../../types";
+import { INITIAL_INVOICE_PAYMENT_STATE } from "../../constants/initial-states/payment";
+import { PAYMENT_FORM_FIELDS } from "../../constants/fields/payment";
 
 export default function NewPaymentComponent({
   invoiceId

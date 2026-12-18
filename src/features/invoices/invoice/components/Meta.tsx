@@ -2,8 +2,8 @@ import { gray } from "@/constants/color-palettes";
 import globalStyles from "@/styles/globalStyles";
 import { formatDateString } from "@/utils/date-time/format";
 import { StyleSheet, Text, View } from "react-native";
-import { INVOICE_TYPE_DETAILS } from "../../../shared/constants/invoice-types";
-import { InvoiceMetaProps, InvoiceType } from "../../../types/invoice";
+import { InvoiceMetaProps, InvoiceType } from "../types";
+import { INVOICE_TYPE_DETAILS } from "../../shared/constants/invoice-types";
 
 type Props = {
   id: string;

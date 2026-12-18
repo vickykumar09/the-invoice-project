@@ -5,8 +5,8 @@ import { rose } from '@/constants/color-palettes';
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { useEffect, useState } from 'react';
-import { generateInvoicePdf } from '../../utils/generators/generateInvoicePdf';
 import TextLink from '@/components/ui/TextLink';
+import { generateInvoicePdf } from '@/features/invoices/invoice/utils/generator';
 
 export default function InvoicePDFActions({
   invoiceId

@@ -17,23 +17,21 @@ import InvoiceInfo from "@/features/invoices/invoice/components/Info";
 import InvoiceDiscount from "@/features/invoices/invoice-adjustments/components/create/Discount";
 import InvoiceRoundOff from "@/features/invoices/invoice-adjustments/components/create/RoundOff";
 import InvoiceItems from "@/features/invoices/shared/components/invoice/Items";
-import InvoiceMeta from "@/features/invoices/components/invoice/view-only/Meta";
 import InvoiceSummaryComponent from "@/features/invoices/invoice/components/Summary";
 import InvoiceCustomerFormComponent from "@/features/invoices/invoice-customer/components/Create";
 import InvoiceItemComponent from "@/features/invoices/invoice-item/components/Create";
-import { InvoiceItemRow } from "@/features/invoices/invoice-item/components/Row";
 import { INVOICE_TYPE_DETAILS } from "@/features/invoices/shared/constants/invoice-types";
 import { getInvoiceCustomer } from "@/features/invoices/services/sqlite/customer";
 import { deleteInvoice, getInvoice, issueInvoice } from "@/features/invoices/services/sqlite/invoice";
 import { getInvoiceItems } from "@/features/invoices/services/sqlite/item";
-import { InvoiceCustomerDisplay } from "@/features/invoices/types/customer";
-import { Invoice } from "@/features/invoices/types/invoice";
 import { InvoiceItem } from "@/features/invoices/invoice-item/types";
 import { calculateInvoiceSummary } from "@/features/invoices/shared/utils/calculators/invoiceSummary";
-import { mapInvoice } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
 import { confirmDelete, showError, showSuccess } from "@/utils/alerts";
 import InvoiceDetails from "@/features/invoices/invoice/components/Details";
+import { Invoice } from "@/features/invoices/invoice/types";
+import { InvoiceCustomerDisplay } from "@/features/invoices/invoice-customer/types";
+import InvoiceMeta from "@/features/invoices/invoice/components/Meta";
 
 // Check Invoice Id existence
 // Check Invoice Status === 'draft'

@@ -21,7 +21,6 @@ import { getInvoices } from "@/features/invoices/services/sqlite/invoice";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
 import { useRouter } from "expo-router";
-import { InvoiceStatus } from "@/features/invoices/types/invoice";
 import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
 
 // Item type	All, Products, Services

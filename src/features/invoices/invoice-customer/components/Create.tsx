@@ -10,8 +10,6 @@ import { itemFieldRenderer } from "@/features/catalog/constants/ItemFormRenderer
 import { BILLING_FIELDS, SHIPPING_FIELDS, SHIPPING_SAME_AS_BILLING_FIELD } from "@/features/invoices/invoice-customer/constants/fields";
 import { INITIAL_INVOICE_CUSTOMER_STATE } from "@/features/invoices/invoice-customer/constants/initial-state";
 import { upsertInvoiceCustomer } from "@/features/invoices/services/sqlite/customer";
-import { InvoiceCustomerForm } from "@/features/invoices/types/customer";
-import { toInvoiceCustomerInsert } from "@/features/invoices/utils/mappers";
 import Form from "@/form/Form";
 import { FormController, FormErrors, FormValues } from "@/form/types";
 import { useModal } from "@/hooks/useModal";
@@ -20,6 +18,8 @@ import modalStyle from "@/styles/modalStyles";
 import { confirmDiscard, showError, showSuccess } from "@/utils/alerts";
 import { normalizeBooleanString } from "@/form/utils/normalize";
 import { validateForm } from "@/form/validators/form";
+import { InvoiceCustomerForm } from "../types";
+import { toInvoiceCustomerInsert } from "../utils/mapper";
 
 type Props = {
   invoiceId: string;

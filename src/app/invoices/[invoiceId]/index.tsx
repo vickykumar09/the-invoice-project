@@ -19,7 +19,6 @@ import InvoiceFeedback from "@/features/invoices/shared/components/invoice/Feedb
 import InvoiceInfo from "@/features/invoices/invoice/components/Info";
 import InvoiceInternalNote from "@/features/invoices/invoice/components/InternalNote";
 import InvoicePDFActions from "@/features/invoices/shared/components/invoice/InvoicePDFActions";
-import InvoiceMeta from "@/features/invoices/components/invoice/view-only/Meta";
 import InvoicePaymentDue from "@/features/invoices/invoice/components/PaymentDue";
 import InvoiceSummaryComponent from "@/features/invoices/invoice/components/Summary";
 import { InvoiceItemRow } from "@/features/invoices/invoice-item/components/Row";
@@ -27,12 +26,13 @@ import { INVOICE_TYPE_DETAILS } from "@/features/invoices/shared/constants/invoi
 import { getInvoiceCustomer } from "@/features/invoices/services/sqlite/customer";
 import { getInvoice } from "@/features/invoices/services/sqlite/invoice";
 import { getFirstFiveInvoiceItems } from "@/features/invoices/services/sqlite/item";
-import { InvoiceCustomerDisplay } from "@/features/invoices/types/customer";
-import { Invoice } from "@/features/invoices/types/invoice";
 import { InvoiceItem } from "@/features/invoices/invoice-item/types";
-import { mapInvoice, mapInvoiceToSummary } from "@/features/invoices/utils/mappers/invoice-mapper";
 import globalStyles from "@/styles/globalStyles";
 import InvoiceDetails from "@/features/invoices/invoice/components/Details";
+import { Invoice } from "@/features/invoices/invoice/types";
+import { InvoiceCustomerDisplay } from "@/features/invoices/invoice-customer/types";
+import { mapInvoice, mapInvoiceToSummary } from "@/features/invoices/invoice/utils/decomposer";
+import InvoiceMeta from "@/features/invoices/invoice/components/Meta";
 
 export default function InvoiceScreen() {
   const router = useRouter();
