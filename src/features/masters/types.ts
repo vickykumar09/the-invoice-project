@@ -1,4 +1,4 @@
-import { ItemType } from "../catalog/types";
+import { ItemType } from "@/types/shared";
 
 // ------ MEASURE UNIT CATEGORIES & MEASURE UNITS ------ //
 export type MeasureUnitCategory = {

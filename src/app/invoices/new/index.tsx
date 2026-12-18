@@ -1,4 +1,3 @@
-import React from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -16,7 +15,7 @@ import { invoiceFormRenderer } from "@/features/invoices/invoice/constants/rende
 import { INVOICE_TYPE_DETAILS } from "@/features/invoices/shared/constants/invoice-types";
 
 // Types
-import { FormController, FormErrors, FormValues } from "@/form/types";
+import { FormController, FormValues, SetFormErrors } from "@/form/types";
 
 // Hooks, Libs & Utils
 import { createInvoice } from "@/features/invoices/services/sqlite/invoice";
@@ -28,10 +27,10 @@ import { INVOICE_INFO_FIELDS, INVOICE_INFO_GUIDELINES } from "@/features/invoice
 import { validateForm } from "@/form/validators/form";
 import globalStyles from "@/styles/globalStyles";
 import { showError, showSuccess } from "@/utils/alerts";
-import { InvoiceType, NewInvoice } from "@/features/invoices/invoice/types";
+import { CreateInvoice, InvoiceType } from "@/features/invoices/invoice/types";
 import { toInvoiceInsert } from "@/features/invoices/invoice/utils/mapper";
 
-export default function NewInvoiceScreen() {
+export default function CreateInvoiceScreen() {
   useConfirmBack();
 
   const router = useRouter();
@@ -39,11 +38,11 @@ export default function NewInvoiceScreen() {
 
   // Handle Invoice Creation
   const handleCreateInvoice = async (
-    data: FormValues<NewInvoice>,
-    setErrors: React.Dispatch<React.SetStateAction<FormErrors<NewInvoice>>>,
+    data: FormValues<CreateInvoice>,
+    setErrors: SetFormErrors<CreateInvoice>,
   ) => {
     // 1. Validate form values
-    const formErrors = validateForm<NewInvoice>(
+    const formErrors = validateForm<CreateInvoice>(
       data,
       INVOICE_INFO_FIELDS,
     );
@@ -81,7 +80,7 @@ export default function NewInvoiceScreen() {
   const renderFooter = ({
     data,
     setErrors,
-  }: FormController<NewInvoice>) => {
+  }: FormController<CreateInvoice>) => {
     return (
       <View style={styles.footerContainer}>
         <ActionBtn
@@ -123,7 +122,7 @@ export default function NewInvoiceScreen() {
             />
 
             {/* Form */}
-            <Form<NewInvoice>
+            <Form<CreateInvoice>
               sections={[{ fields: INVOICE_INFO_FIELDS }]}
               initialData={INITIAL_INVOICE_STATE}
               fieldRenderer={invoiceFormRenderer}
@@ -144,7 +143,7 @@ export default function NewInvoiceScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    gap: 12,
+    gap: 0,
   },
   section: {
     gap: 20,

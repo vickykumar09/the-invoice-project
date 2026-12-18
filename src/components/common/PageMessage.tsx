@@ -22,10 +22,10 @@ export default function PageMessage({
 const styles = StyleSheet.create({
   container: {
     gap: 20,
-    paddingVertical: 24,
+    paddingTop: 24,
     paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: gray[1],
+    // borderBottomWidth: 1,
+    // borderBottomColor: gray[1],
     backgroundColor: "white",
   },
   message: {

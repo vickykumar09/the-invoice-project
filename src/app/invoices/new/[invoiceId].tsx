@@ -32,6 +32,7 @@ import InvoiceDetails from "@/features/invoices/invoice/components/Details";
 import { Invoice } from "@/features/invoices/invoice/types";
 import { InvoiceCustomerDisplay } from "@/features/invoices/invoice-customer/types";
 import InvoiceMeta from "@/features/invoices/invoice/components/Meta";
+import { mapInvoice } from "@/features/invoices/invoice/utils/decomposer";
 
 // Check Invoice Id existence
 // Check Invoice Status === 'draft'
@@ -193,25 +194,18 @@ export default function InvoiceIssueScreen() {
               alwaysBounceVertical={false}
               showsVerticalScrollIndicator={false}
             >
-              <View style={{ flex: 1, gap: 12 }}>
                 {/* Local-only draft warning */}
-                <View style={[styles.container, {alignItems: 'center', backgroundColor: orange[0]}]}>
-                  <View style={globalStyles.flex_items_center}>
-                    <Feather name="info" size={17} color={orange[7]} style={{ marginTop: 2}}/>
-                    <Text style={{ fontSize: 16, fontWeight: 600, color: orange[6] }}>Draft saved locally</Text>
-                  </View>
-                  <Text style={{color: orange[4], textAlign: 'center'}}>This draft is saved only on this device and isn't uploaded to the cloud. Clearing app data or uninstalling the app will permanently delete it.</Text>
+                <View style={[ {paddingHorizontal: 20, paddingVertical: 14, alignItems: 'center', backgroundColor: orange[0]}]}>
+                  
+                  <Text style={{color: orange[5], textAlign: 'center', fontSize: 12}}>This draft is saved only on this device and isn't uploaded to the cloud. Clearing app data or uninstalling the app will permanently delete it.</Text>
                 </View>
+              <View style={{ flex: 1, gap: 12 }}>
 
                 {/* Invoice Info */}
-                <View style={styles.container}>
+                <View style={[styles.container, {gap: 24}]}>
                   <InvoiceInfo
                     data={info}
                   />
-                </View>
-
-                {/* Invoice Details */}
-                <View style={styles.container}>
                   <InvoiceDetails
                     data={details}
                   />

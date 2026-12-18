@@ -1,5 +1,5 @@
 import React from "react";
-import { Alert, Modal, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import FormGuidelines from "@/components/common/FormGuidelines";
 import ModalHeader from "@/components/headers/ModalHeader";
@@ -20,6 +20,7 @@ import { normalizeBooleanString } from "@/form/utils/normalize";
 import { validateForm } from "@/form/validators/form";
 import { InvoiceCustomerForm } from "../types";
 import { toInvoiceCustomerInsert } from "../utils/mapper";
+import IconBtn from "@/components/IconBtn";
 
 type Props = {
   invoiceId: string;
@@ -123,7 +124,7 @@ export default function InvoiceCustomerFormComponent({
           {/* Replace the below view with pressable */}
           <View style={styles.linkContainer}>
             <TextLink
-              text="Edit Customer"
+              text="Edit"
               size={16}
               onPress={openModal}
             />
@@ -131,16 +132,15 @@ export default function InvoiceCustomerFormComponent({
           </View>
         </View>
       ) : (
-        <View style={{ alignItems: "center" }}>
-          {/* Replace the below view with pressable */}
-          <View style={{ alignItems: "center" }}>
-            <Feather name="plus" size={20} color={blue[7]} />
-            <TextLink
-              text="Add Customer Details"
-              size={17}
-              onPress={openModal}
-            />
-          </View>
+        <View style={globalStyles.flex_items_center_spaced_between}>
+          <Text style={styles.sectionHeaderTxt}>Customer</Text>
+          <IconBtn
+            icon={Feather}
+            name="plus"
+            size={24}
+            color="blue"
+            onPress={openModal}
+          />
         </View>
       )}
 
@@ -190,5 +190,10 @@ const styles = StyleSheet.create({
   footerContainer: {
     paddingHorizontal: 32,
     paddingVertical: 20,
+  },
+  sectionHeaderTxt: {
+    fontFamily: "RajdhaniBold",
+    fontSize: 20,
+    letterSpacing: 0.5,
   },
 });

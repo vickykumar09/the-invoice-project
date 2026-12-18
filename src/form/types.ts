@@ -146,9 +146,12 @@ export type FieldRenderer<T> = (
   data: FormValues<T>
 ) => FieldExtras;
 
+
+export type SetFormErrors<T> = React.Dispatch<React.SetStateAction<FormErrors<T>>>;
+
 export type FormController<T> = {
   data: FormValues<T>;
-  setErrors: React.Dispatch<React.SetStateAction<FormErrors<T>>>;
+  setErrors: SetFormErrors<T>;
 };
 
 export type FormProps<T> = {

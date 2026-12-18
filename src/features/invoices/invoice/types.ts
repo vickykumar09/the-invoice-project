@@ -98,6 +98,24 @@ export type NewInvoice = Pick<
   | 'is_synced'
 >
 
+export type CreateInvoice = Pick<
+  Invoice,
+  | 'id'
+  | 'business_id'
+  | 'invoice_type'
+  | 'is_igst'
+  | 'invoice_number'
+  | 'invoice_date'
+  | 'status'
+  | 'payment_status'
+  | 'place_of_supply'
+  | 'sales_channel'
+  | 'handled_by'
+  | 'created_at'
+  | 'updated_at'
+  | 'is_synced'
+>
+
 // ------ Derived Types ------ //
 export type InvoiceInfoProps = Pick<
   Invoice,
