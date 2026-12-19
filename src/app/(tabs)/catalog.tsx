@@ -11,7 +11,6 @@ import ItemSeparator from "@/components/flatlist/ItemSeparator";
 import ListEmpty from "@/components/flatlist/ListEmpty";
 import ListFooter from "@/components/flatlist/ListFooter";
 import TabHeader from "@/components/headers/TabHeader";
-import SearchModal from "@/components/SearchModal";
 import ItemRow from "@/features/catalog/components/ItemRow";
 
 // Constants
@@ -22,8 +21,8 @@ import { ItemCounts, ItemRowData } from "@/features/catalog/types";
 import { getCatalogItemCounts, getCatalogItems } from "@/features/catalog/services/sqlite";
 import usePagination from "@/hooks/usePagination";
 import globalStyles from "@/styles/globalStyles";
-import { InvoiceStatus } from "@/features/invoices/types/invoice";
 import HorizontalFilter, { FilterOption } from "@/components/HorizontalFilter";
+import SearchModal from "@/components/modals/SearchModal";
 
 const catalogFilters: FilterOption[] = [
   { label: "All", value: "all" },

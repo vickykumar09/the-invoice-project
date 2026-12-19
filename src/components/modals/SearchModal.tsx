@@ -12,8 +12,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import IconBtn from "./IconBtn";
-import ListEmpty from "./flatlist/ListEmpty";
+import ListEmpty from "../flatlist/ListEmpty";
+import IconBtn from "../IconBtn";
+
 
 type Props<T> = {
   entity: string;
